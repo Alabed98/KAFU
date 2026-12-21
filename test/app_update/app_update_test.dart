@@ -82,14 +82,12 @@ void main() {
             <String, dynamic>{
               'name': 'kafu-arm64.apk',
               'size': 100,
-              'browser_download_url':
-                  'https://github.com/kafu/kafu/releases/download/v1.2.0+7/kafu-arm64.apk',
+              'browser_download_url': 'https://github.com/kafu/kafu/releases/download/v1.2.0+7/kafu-arm64.apk',
             },
             <String, dynamic>{
               'name': 'app-release.apk',
               'size': 2048,
-              'browser_download_url':
-                  'https://github.com/kafu/kafu/releases/download/v1.2.0+7/app-release.apk',
+              'browser_download_url': 'https://github.com/kafu/kafu/releases/download/v1.2.0+7/app-release.apk',
             },
           ],
         ),
@@ -104,117 +102,75 @@ void main() {
       expect(info.expectedSha256, sha);
     });
 
-    test('rejects untrusted hosts, HTTP URLs and untrusted redirects', () async {
-      expect(
-        AppUpdateService.isTrustedUrl(Uri.parse('http://github.com/a.apk')),
-        isFalse,
-      );
-      expect(
-        AppUpdateService.isTrustedUrl(Uri.parse('https://evil.example/a.apk')),
-        isFalse,
-      );
-      expect(
-        AppUpdateService.isTrustedUrl(
-          Uri.parse('https://user@github.com/a.apk'),
-        ),
-        isFalse,
-      );
-      expect(
-        AppUpdateService.isTrustedUrl(
-          Uri.parse('https://objects.githubusercontent.com/file.apk'),
-        ),
-        isTrue,
-      );
-
-      expect(
-        () => AppUpdateService.parseRelease(
-          releaseJson(
-            assets: <Map<String, dynamic>>[
-              <String, dynamic>{
-                'name': 'app-release.apk',
-                'size': 10,
-                'browser_download_url': 'https://evil.example/app-release.apk',
-              },
-            ],
-          ),
-        ),
-        throwsA(
-          isA<AppUpdateServiceException>().having(
-            (e) => e.reason,
-            'reason',
-            AppUpdateFailureReason.untrustedSource,
-          ),
-        ),
-      );
-
-      final tempDir = await Directory.systemTemp.createTemp('kafu_upd_redir_');
-      addTearDown(() => tempDir.delete(recursive: true));
-      final http = FakeUpdateHttpClient(<String, UpdateHttpResponse Function()>{
-        apkUrl: () => redirectResponse('https://evil.example/malware.apk'),
-      });
-      final service = AppUpdateService(
-        httpClient: http,
-        platform: FakeUpdatePlatform(cacheDir: tempDir.path),
-      );
-
-      await expectLater(
-        service.downloadApk(sampleRelease()),
-        throwsA(
-          isA<AppUpdateServiceException>().having(
-            (e) => e.reason,
-            'reason',
-            AppUpdateFailureReason.untrustedSource,
-          ),
-        ),
-      );
-      expect(await tempDir.list().toList(), isEmpty);
-    });
-
     test(
-      'streams APK via trusted redirect, reports progress, checks SHA-256 & cleans on mismatch',
+      'rejects untrusted hosts, HTTP URLs and untrusted redirects',
       () async {
-        final tempDir = await Directory.systemTemp.createTemp('kafu_upd_dl_');
-        addTearDown(() => tempDir.delete(recursive: true));
-        final stale = File('${tempDir.path}${Platform.pathSeparator}old.apk');
-        await stale.writeAsBytes(const <int>[1, 2, 3]);
-
-        const cdnUrl =
-            'https://objects.githubusercontent.com/kafu/app-release.apk';
-        const sha =
-            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-        final http = FakeUpdateHttpClient(
-          <String, UpdateHttpResponse Function()>{
-            apkUrl: () => redirectResponse(cdnUrl),
-            cdnUrl: () => bytesResponse(<List<int>>[
-              const <int>[1, 2, 3],
-              const <int>[4, 5, 6],
-            ]),
-          },
+        expect(
+          AppUpdateService.isTrustedUrl(Uri.parse('http://github.com/a.apk')),
+          isFalse,
         );
-        final platform = FakeUpdatePlatform(cacheDir: tempDir.path, sha: sha);
-        final service = AppUpdateService(httpClient: http, platform: platform);
-
-        final progressEvents = <double>[];
-        final path = await service.downloadApk(
-          sampleRelease(sizeBytes: 6, sha: sha),
-          onProgress: progressEvents.add,
+        expect(
+          AppUpdateService.isTrustedUrl(
+            Uri.parse('https://evil.example/a.apk'),
+          ),
+          isFalse,
+        );
+        expect(
+          AppUpdateService.isTrustedUrl(
+            Uri.parse('https://user@github.com/a.apk'),
+          ),
+          isFalse,
+        );
+        expect(
+          AppUpdateService.isTrustedUrl(
+            Uri.parse('https://objects.githubusercontent.com/file.apk'),
+          ),
+          isTrue,
         );
 
-        expect(await stale.exists(), isFalse);
-        expect(await File(path).readAsBytes(), const <int>[1, 2, 3, 4, 5, 6]);
-        expect(progressEvents.first, 0);
-        expect(progressEvents.last, 1);
-
-        // Checksum mismatch deletes the downloaded file.
-        platform.sha =
-            'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
-        await expectLater(
-          service.downloadApk(sampleRelease(sizeBytes: 6, sha: sha)),
+        expect(
+          () => AppUpdateService.parseRelease(
+            releaseJson(
+              assets: <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'name': 'app-release.apk',
+                  'size': 10,
+                  'browser_download_url':
+                      'https://evil.example/app-release.apk',
+                },
+              ],
+            ),
+          ),
           throwsA(
             isA<AppUpdateServiceException>().having(
               (e) => e.reason,
               'reason',
-              AppUpdateFailureReason.checksumMismatch,
+              AppUpdateFailureReason.untrustedSource,
+            ),
+          ),
+        );
+
+        final tempDir = await Directory.systemTemp.createTemp(
+          'kafu_upd_redir_',
+        );
+        addTearDown(() => tempDir.delete(recursive: true));
+        final http = FakeUpdateHttpClient(
+          <String, UpdateHttpResponse Function()>{
+            apkUrl: () => redirectResponse('https://evil.example/malware.apk'),
+          },
+        );
+        final service = AppUpdateService(
+          httpClient: http,
+          platform: FakeUpdatePlatform(cacheDir: tempDir.path),
+        );
+
+        await expectLater(
+          service.downloadApk(sampleRelease()),
+          throwsA(
+            isA<AppUpdateServiceException>().having(
+              (e) => e.reason,
+              'reason',
+              AppUpdateFailureReason.untrustedSource,
             ),
           ),
         );
@@ -222,42 +178,92 @@ void main() {
       },
     );
 
-    test('repository maps network and permission errors to AppFailure', () async {
-      final failingHttp = FakeUpdateHttpClient(
-        <String, UpdateHttpResponse Function()>{
-          'https://api.github.com/repos/kafu/kafu/releases/latest': () =>
-              throw const SocketException('offline'),
-        },
-      );
-      final repo = AppUpdateRepository(
-        AppUpdateService(
-          httpClient: failingHttp,
-          platform: FakeUpdatePlatform(),
-        ),
-      );
-      await expectLater(
-        repo.checkForUpdate('kafu/kafu'),
-        throwsA(isA<NetworkFailure>()),
+    test('streams APK via trusted redirect, reports progress, checks SHA-256 & cleans on mismatch', () async {
+      final tempDir = await Directory.systemTemp.createTemp('kafu_upd_dl_');
+      addTearDown(() => tempDir.delete(recursive: true));
+      final stale = File('${tempDir.path}${Platform.pathSeparator}old.apk');
+      await stale.writeAsBytes(const <int>[1, 2, 3]);
+
+      const cdnUrl =
+          'https://objects.githubusercontent.com/kafu/app-release.apk';
+      const sha =
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+      final http = FakeUpdateHttpClient(<String, UpdateHttpResponse Function()>{
+        apkUrl: () => redirectResponse(cdnUrl),
+        cdnUrl: () => bytesResponse(<List<int>>[
+          const <int>[1, 2, 3],
+          const <int>[4, 5, 6],
+        ]),
+      });
+      final platform = FakeUpdatePlatform(cacheDir: tempDir.path, sha: sha);
+      final service = AppUpdateService(httpClient: http, platform: platform);
+
+      final progressEvents = <double>[];
+      final path = await service.downloadApk(
+        sampleRelease(sizeBytes: 6, sha: sha),
+        onProgress: progressEvents.add,
       );
 
-      final missingPermPlatform = _ThrowingInstallPlatform();
-      final repo2 = AppUpdateRepository(
-        AppUpdateService(
-          httpClient: FakeUpdateHttpClient(),
-          platform: missingPermPlatform,
-        ),
-      );
+      expect(await stale.exists(), isFalse);
+      expect(await File(path).readAsBytes(), const <int>[1, 2, 3, 4, 5, 6]);
+      expect(progressEvents.first, 0);
+      expect(progressEvents.last, 1);
+
+      // Checksum mismatch deletes the downloaded file.
+      platform.sha =
+          'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
       await expectLater(
-        repo2.installApk('/cache/updates/a.apk'),
+        service.downloadApk(sampleRelease(sizeBytes: 6, sha: sha)),
         throwsA(
-          isA<AppUpdateFailure>().having(
+          isA<AppUpdateServiceException>().having(
             (e) => e.reason,
             'reason',
-            AppUpdateFailureReason.installPermissionMissing,
+            AppUpdateFailureReason.checksumMismatch,
           ),
         ),
       );
+      expect(await tempDir.list().toList(), isEmpty);
     });
+
+    test(
+      'repository maps network and permission errors to AppFailure',
+      () async {
+        final failingHttp = FakeUpdateHttpClient(
+          <String, UpdateHttpResponse Function()>{
+            'https://api.github.com/repos/kafu/kafu/releases/latest': () =>
+                throw const SocketException('offline'),
+          },
+        );
+        final repo = AppUpdateRepository(
+          AppUpdateService(
+            httpClient: failingHttp,
+            platform: FakeUpdatePlatform(),
+          ),
+        );
+        await expectLater(
+          repo.checkForUpdate('kafu/kafu'),
+          throwsA(isA<NetworkFailure>()),
+        );
+
+        final missingPermPlatform = _ThrowingInstallPlatform();
+        final repo2 = AppUpdateRepository(
+          AppUpdateService(
+            httpClient: FakeUpdateHttpClient(),
+            platform: missingPermPlatform,
+          ),
+        );
+        await expectLater(
+          repo2.installApk('/cache/updates/a.apk'),
+          throwsA(
+            isA<AppUpdateFailure>().having(
+              (e) => e.reason,
+              'reason',
+              AppUpdateFailureReason.installPermissionMissing,
+            ),
+          ),
+        );
+      },
+    );
   });
 
   group('Updater UI & Flows', () {
@@ -277,10 +283,7 @@ void main() {
 
         expect(repo.checkCalls, 0);
         expect(find.byKey(const Key('app-update-dialog')), findsNothing);
-        expect(
-          find.text('Installierte Version: v1.0.0+3'),
-          findsOneWidget,
-        );
+        expect(find.text('Installierte Version: v1.0.0+3'), findsOneWidget);
         expect(find.text('Update-Quelle nicht konfiguriert'), findsOneWidget);
         expect(
           find.byKey(const Key('settings-app-update-button')),
@@ -293,7 +296,12 @@ void main() {
       'up-to-date stays silent on startup and shows up-to-date on manual check',
       (tester) async {
         final repo = FakeAppUpdateRepository(
-          installed: const AppVersion(major: 1, minor: 0, patch: 0, buildNumber: 4),
+          installed: const AppVersion(
+            major: 1,
+            minor: 0,
+            patch: 0,
+            buildNumber: 4,
+          ),
           latest: sampleRelease(),
         );
         await tester.pumpWidget(
@@ -344,7 +352,13 @@ void main() {
         await tester.pump();
 
         expect(find.byKey(const Key('app-update-progress')), findsOneWidget);
-        expect(find.text('Wird heruntergeladen … 50 %'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('app-update-dialog')),
+            matching: find.text('Wird heruntergeladen … 50 %'),
+          ),
+          findsOneWidget,
+        );
 
         completer.complete('/cache/updates/kafu-1.0.0-4.apk');
         await tester.pumpAndSettle();
@@ -363,7 +377,9 @@ void main() {
         await tester.tap(find.byKey(const Key('app-update-install-button')));
         await tester.pumpAndSettle();
 
-        expect(repo.installedPaths, <String>['/cache/updates/kafu-1.0.0-4.apk']);
+        expect(repo.installedPaths, <String>[
+          '/cache/updates/kafu-1.0.0-4.apk',
+        ]);
         expect(
           find.textContaining('Der Android-Installer wurde geöffnet'),
           findsAtLeast(1),
@@ -405,27 +421,28 @@ void main() {
       expect(repo.installedPaths, hasLength(1));
     });
 
-    testWidgets('dismisses update dialog for the rest of the session via Später', (
-      tester,
-    ) async {
-      final repo = FakeAppUpdateRepository();
-      await tester.pumpWidget(
-        _wrapUpdateApp(
-          home: const AppUpdateSettingsCard(),
-          repository: repo,
-          wrapListener: true,
-        ),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'dismisses update dialog for the rest of the session via Später',
+      (tester) async {
+        final repo = FakeAppUpdateRepository();
+        await tester.pumpWidget(
+          _wrapUpdateApp(
+            home: const AppUpdateSettingsCard(),
+            repository: repo,
+            wrapListener: true,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('app-update-dialog')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('app-update-later-button')));
-      await tester.pumpAndSettle();
+        expect(find.byKey(const Key('app-update-dialog')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('app-update-later-button')));
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('app-update-dialog')), findsNothing);
-      expect(find.text('Neue Version v1.0.0+4 verfügbar'), findsOneWidget);
-      expect(find.text('Update anzeigen'), findsOneWidget);
-    });
+        expect(find.byKey(const Key('app-update-dialog')), findsNothing);
+        expect(find.text('Neue Version v1.0.0+4 verfügbar'), findsOneWidget);
+        expect(find.text('Update anzeigen'), findsOneWidget);
+      },
+    );
   });
 }
 

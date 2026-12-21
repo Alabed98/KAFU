@@ -12,8 +12,10 @@ class AppUpdateRepository {
 
   final AppUpdateService _service;
 
-  Future<AppVersion> installedVersion() =>
-      _guard(_service.getInstalledVersion, AppUpdateFailureReason.versionUnavailable);
+  Future<AppVersion> installedVersion() => _guard(
+    _service.getInstalledVersion,
+    AppUpdateFailureReason.versionUnavailable,
+  );
 
   /// Compares the installed version against the latest release of [repo].
   Future<AppUpdateCheckResult> checkForUpdate(String repo) {
@@ -37,10 +39,8 @@ class AppUpdateRepository {
     AppUpdateFailureReason.downloadFailed,
   );
 
-  Future<bool> canInstallPackages() => _guard(
-    _service.canInstallPackages,
-    AppUpdateFailureReason.installFailed,
-  );
+  Future<bool> canInstallPackages() =>
+      _guard(_service.canInstallPackages, AppUpdateFailureReason.installFailed);
 
   Future<void> openInstallSettings() => _guard(
     _service.openInstallSettings,

@@ -60,8 +60,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   bool get isDismissedForSession => _dismissedForSession;
 
   /// Whether the updater can run at all on this device/build.
-  bool get isUsable =>
-      ref.read(appUpdateSupportedProvider) && _repo.isNotEmpty;
+  bool get isUsable => ref.read(appUpdateSupportedProvider) && _repo.isNotEmpty;
 
   @override
   AppUpdateState build() {
@@ -202,7 +201,8 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   Future<void> retry() async {
     if (state.release != null &&
         state.release!.version.isNewerThan(
-          state.currentVersion ?? const AppVersion(major: 0, minor: 0, patch: 0),
+          state.currentVersion ??
+              const AppVersion(major: 0, minor: 0, patch: 0),
         )) {
       await startUpdate();
       return;

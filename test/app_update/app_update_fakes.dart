@@ -137,7 +137,8 @@ class FakeUpdatePlatform implements AppUpdatePlatform {
   Future<void> openInstallSettings() async => openSettingsCalls++;
 
   @override
-  Future<void> installApk(String filePath) async => installedPaths.add(filePath);
+  Future<void> installApk(String filePath) async =>
+      installedPaths.add(filePath);
 
   @override
   Future<String> computeSha256(String filePath) async => sha ?? '';
@@ -203,5 +204,6 @@ class FakeAppUpdateRepository implements AppUpdateRepository {
   Future<void> openInstallSettings() async => openSettingsCalls++;
 
   @override
-  Future<void> installApk(String filePath) async => installedPaths.add(filePath);
+  Future<void> installApk(String filePath) async =>
+      installedPaths.add(filePath);
 }

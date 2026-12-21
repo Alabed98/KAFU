@@ -215,9 +215,7 @@ class _AppUpdateDialogBody extends StatelessWidget {
               l10n.appUpdateDownloadSize(
                 (release.apkSizeBytes / (1024 * 1024)).toStringAsFixed(1),
               ),
-              style: textTheme.bodySmall?.copyWith(
-                color: colors.textSecondary,
-              ),
+              style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
             ),
         ],
         if (showNotes) ...<Widget>[
@@ -225,7 +223,9 @@ class _AppUpdateDialogBody extends StatelessWidget {
           Text(l10n.appUpdateReleaseNotesTitle, style: textTheme.titleSmall),
           const SizedBox(height: KafuSpacing.xs),
           Text(
-            release.notes.isEmpty ? l10n.appUpdateNoReleaseNotes : release.notes,
+            release.notes.isEmpty
+                ? l10n.appUpdateNoReleaseNotes
+                : release.notes,
             key: const Key('app-update-notes'),
             style: textTheme.bodySmall,
           ),

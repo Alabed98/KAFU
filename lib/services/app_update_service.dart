@@ -15,9 +15,8 @@ export 'package:kafu/services/app_update_platform.dart';
 class AppUpdateService {
   AppUpdateService({
     required UpdateHttpClient httpClient,
-    required AppUpdatePlatform platform,
-  }) : _http = httpClient,
-       _platform = platform;
+    required this._platform,
+  }) : _http = httpClient;
 
   final UpdateHttpClient _http;
   final AppUpdatePlatform _platform;
@@ -266,12 +265,8 @@ class AppUpdateService {
     _fail(AppUpdateFailureReason.downloadFailed);
   }
 
-  static bool _isRedirect(int status) =>
-      status == 301 ||
-      status == 302 ||
-      status == 303 ||
-      status == 307 ||
-      status == 308;
+  static bool _isRedirect(int s) =>
+      s == 301 || s == 302 || s == 303 || s == 307 || s == 308;
 
   static Future<void> _drain(UpdateHttpResponse response) async {
     try {
