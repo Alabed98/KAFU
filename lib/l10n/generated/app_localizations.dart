@@ -3024,6 +3024,222 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ältere Benachrichtigungen laden'**
   String get notificationsLoadMoreAction;
+
+  /// No description provided for @appUpdateSectionTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'App & Updates'**
+  String get appUpdateSectionTitle;
+
+  /// No description provided for @appUpdateCurrentVersion.
+  ///
+  /// In de, this message translates to:
+  /// **'Installierte Version: {version}'**
+  String appUpdateCurrentVersion(String version);
+
+  /// No description provided for @appUpdateVersionUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Installierte Version nicht verfügbar'**
+  String get appUpdateVersionUnknown;
+
+  /// No description provided for @appUpdateNotConfigured.
+  ///
+  /// In de, this message translates to:
+  /// **'Update-Quelle nicht konfiguriert'**
+  String get appUpdateNotConfigured;
+
+  /// No description provided for @appUpdateNotConfiguredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Build enthält keine GitHub-Update-Quelle. Neue Versionen müssen manuell installiert werden.'**
+  String get appUpdateNotConfiguredHint;
+
+  /// No description provided for @appUpdateUnsupported.
+  ///
+  /// In de, this message translates to:
+  /// **'In-App-Updates sind nur unter Android verfügbar.'**
+  String get appUpdateUnsupported;
+
+  /// No description provided for @appUpdateIdle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht nach Updates gesucht.'**
+  String get appUpdateIdle;
+
+  /// No description provided for @appUpdateCheckAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach Updates suchen'**
+  String get appUpdateCheckAction;
+
+  /// No description provided for @appUpdateChecking.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche nach Updates …'**
+  String get appUpdateChecking;
+
+  /// No description provided for @appUpdateUpToDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Du nutzt die neueste Version.'**
+  String get appUpdateUpToDate;
+
+  /// No description provided for @appUpdateAvailableStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Version {version} verfügbar'**
+  String appUpdateAvailableStatus(String version);
+
+  /// No description provided for @appUpdateShowAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Update anzeigen'**
+  String get appUpdateShowAction;
+
+  /// No description provided for @appUpdateDialogTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Update verfügbar'**
+  String get appUpdateDialogTitle;
+
+  /// No description provided for @appUpdateNewVersion.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Version: {version}'**
+  String appUpdateNewVersion(String version);
+
+  /// No description provided for @appUpdateReleaseNotesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuerungen'**
+  String get appUpdateReleaseNotesTitle;
+
+  /// No description provided for @appUpdateNoReleaseNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Versionshinweise vorhanden.'**
+  String get appUpdateNoReleaseNotes;
+
+  /// No description provided for @appUpdateDownloadSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Downloadgröße: {size} MB'**
+  String appUpdateDownloadSize(String size);
+
+  /// No description provided for @appUpdateLaterAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get appUpdateLaterAction;
+
+  /// No description provided for @appUpdateNowAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt aktualisieren'**
+  String get appUpdateNowAction;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird heruntergeladen … {percent} %'**
+  String appUpdateDownloading(int percent);
+
+  /// No description provided for @appUpdatePermissionTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Installation erlauben'**
+  String get appUpdatePermissionTitle;
+
+  /// No description provided for @appUpdatePermissionBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit KAFU das Update installieren kann, erlaube in den Android-Einstellungen „Unbekannte Apps installieren“ für KAFU und tippe danach auf „Installieren“.'**
+  String get appUpdatePermissionBody;
+
+  /// No description provided for @appUpdateOpenSettingsAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen öffnen'**
+  String get appUpdateOpenSettingsAction;
+
+  /// No description provided for @appUpdateInstallAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Installieren'**
+  String get appUpdateInstallAction;
+
+  /// No description provided for @appUpdateInstallStarted.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Android-Installer wurde geöffnet. Bestätige dort die Aktualisierung – deine Daten bleiben erhalten.'**
+  String get appUpdateInstallStarted;
+
+  /// No description provided for @appUpdateRetryAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get appUpdateRetryAction;
+
+  /// No description provided for @appUpdateCloseAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get appUpdateCloseAction;
+
+  /// No description provided for @appUpdateErrorVersionUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Die installierte Version konnte nicht ermittelt werden.'**
+  String get appUpdateErrorVersionUnavailable;
+
+  /// No description provided for @appUpdateErrorNoRelease.
+  ///
+  /// In de, this message translates to:
+  /// **'Es wurde noch kein veröffentlichtes Release gefunden.'**
+  String get appUpdateErrorNoRelease;
+
+  /// No description provided for @appUpdateErrorRateLimited.
+  ///
+  /// In de, this message translates to:
+  /// **'GitHub meldet zu viele Anfragen. Bitte später erneut versuchen.'**
+  String get appUpdateErrorRateLimited;
+
+  /// No description provided for @appUpdateErrorInvalidRelease.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Release hat ein ungültiges Format (erwartet z. B. v1.0.0+4).'**
+  String get appUpdateErrorInvalidRelease;
+
+  /// No description provided for @appUpdateErrorNoApk.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Release enthält keine APK-Datei.'**
+  String get appUpdateErrorNoApk;
+
+  /// No description provided for @appUpdateErrorUntrusted.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Download-Adresse ist nicht vertrauenswürdig und wurde blockiert.'**
+  String get appUpdateErrorUntrusted;
+
+  /// No description provided for @appUpdateErrorDownload.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Download ist fehlgeschlagen. Bitte erneut versuchen.'**
+  String get appUpdateErrorDownload;
+
+  /// No description provided for @appUpdateErrorChecksum.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Prüfsumme der heruntergeladenen Datei stimmt nicht. Die Datei wurde gelöscht.'**
+  String get appUpdateErrorChecksum;
+
+  /// No description provided for @appUpdateErrorInstall.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Installation konnte nicht gestartet werden.'**
+  String get appUpdateErrorInstall;
 }
 
 class _AppLocalizationsDelegate

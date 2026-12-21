@@ -1684,4 +1684,134 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notificationsLoadMoreAction => 'Ältere Benachrichtigungen laden';
+
+  @override
+  String get appUpdateSectionTitle => 'App & Updates';
+
+  @override
+  String appUpdateCurrentVersion(String version) {
+    return 'Installierte Version: $version';
+  }
+
+  @override
+  String get appUpdateVersionUnknown => 'Installierte Version nicht verfügbar';
+
+  @override
+  String get appUpdateNotConfigured => 'Update-Quelle nicht konfiguriert';
+
+  @override
+  String get appUpdateNotConfiguredHint =>
+      'Dieser Build enthält keine GitHub-Update-Quelle. Neue Versionen müssen manuell installiert werden.';
+
+  @override
+  String get appUpdateUnsupported =>
+      'In-App-Updates sind nur unter Android verfügbar.';
+
+  @override
+  String get appUpdateIdle => 'Noch nicht nach Updates gesucht.';
+
+  @override
+  String get appUpdateCheckAction => 'Nach Updates suchen';
+
+  @override
+  String get appUpdateChecking => 'Suche nach Updates …';
+
+  @override
+  String get appUpdateUpToDate => 'Du nutzt die neueste Version.';
+
+  @override
+  String appUpdateAvailableStatus(String version) {
+    return 'Neue Version $version verfügbar';
+  }
+
+  @override
+  String get appUpdateShowAction => 'Update anzeigen';
+
+  @override
+  String get appUpdateDialogTitle => 'Update verfügbar';
+
+  @override
+  String appUpdateNewVersion(String version) {
+    return 'Neue Version: $version';
+  }
+
+  @override
+  String get appUpdateReleaseNotesTitle => 'Neuerungen';
+
+  @override
+  String get appUpdateNoReleaseNotes => 'Keine Versionshinweise vorhanden.';
+
+  @override
+  String appUpdateDownloadSize(String size) {
+    return 'Downloadgröße: $size MB';
+  }
+
+  @override
+  String get appUpdateLaterAction => 'Später';
+
+  @override
+  String get appUpdateNowAction => 'Jetzt aktualisieren';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Wird heruntergeladen … $percent %';
+  }
+
+  @override
+  String get appUpdatePermissionTitle => 'Installation erlauben';
+
+  @override
+  String get appUpdatePermissionBody =>
+      'Damit KAFU das Update installieren kann, erlaube in den Android-Einstellungen „Unbekannte Apps installieren“ für KAFU und tippe danach auf „Installieren“.';
+
+  @override
+  String get appUpdateOpenSettingsAction => 'Einstellungen öffnen';
+
+  @override
+  String get appUpdateInstallAction => 'Installieren';
+
+  @override
+  String get appUpdateInstallStarted =>
+      'Der Android-Installer wurde geöffnet. Bestätige dort die Aktualisierung – deine Daten bleiben erhalten.';
+
+  @override
+  String get appUpdateRetryAction => 'Erneut versuchen';
+
+  @override
+  String get appUpdateCloseAction => 'Schließen';
+
+  @override
+  String get appUpdateErrorVersionUnavailable =>
+      'Die installierte Version konnte nicht ermittelt werden.';
+
+  @override
+  String get appUpdateErrorNoRelease =>
+      'Es wurde noch kein veröffentlichtes Release gefunden.';
+
+  @override
+  String get appUpdateErrorRateLimited =>
+      'GitHub meldet zu viele Anfragen. Bitte später erneut versuchen.';
+
+  @override
+  String get appUpdateErrorInvalidRelease =>
+      'Das Release hat ein ungültiges Format (erwartet z. B. v1.0.0+4).';
+
+  @override
+  String get appUpdateErrorNoApk => 'Das Release enthält keine APK-Datei.';
+
+  @override
+  String get appUpdateErrorUntrusted =>
+      'Die Download-Adresse ist nicht vertrauenswürdig und wurde blockiert.';
+
+  @override
+  String get appUpdateErrorDownload =>
+      'Der Download ist fehlgeschlagen. Bitte erneut versuchen.';
+
+  @override
+  String get appUpdateErrorChecksum =>
+      'Die Prüfsumme der heruntergeladenen Datei stimmt nicht. Die Datei wurde gelöscht.';
+
+  @override
+  String get appUpdateErrorInstall =>
+      'Die Installation konnte nicht gestartet werden.';
 }

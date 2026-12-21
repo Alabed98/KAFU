@@ -404,6 +404,28 @@ void main() {
       expect(repo.downloadCalls, 2);
       expect(repo.installedPaths, hasLength(1));
     });
+
+    testWidgets('dismisses update dialog for the rest of the session via Später', (
+      tester,
+    ) async {
+      final repo = FakeAppUpdateRepository();
+      await tester.pumpWidget(
+        _wrapUpdateApp(
+          home: const AppUpdateSettingsCard(),
+          repository: repo,
+          wrapListener: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('app-update-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('app-update-later-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('app-update-dialog')), findsNothing);
+      expect(find.text('Neue Version v1.0.0+4 verfügbar'), findsOneWidget);
+      expect(find.text('Update anzeigen'), findsOneWidget);
+    });
   });
 }
 
