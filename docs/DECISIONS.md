@@ -221,6 +221,18 @@ Dieses Dokument protokolliert alle verbindlichen technischen Festlegungen, Aufl�
 
 ---
 
+### ADR-020: Splash-Auth-Guard & Android GitHub-Releases In-App-Updater
+- **Datum:** 21.12.2026
+- **Status:** Beschlossen (umgesetzt)
+- **Kontext:** Beim App-Start muss verhindert werden, dass während der Auth-/Session-Prüfung (`AppSessionStatus.loading`) kurzzeitig geschützte App-Inhalte oder die 5-Tab-Shell aufblitzen. Zudem sollen künftige signierte Android-Release-APKs direkt aus der App über GitHub Releases aktualisiert werden können (In-Place-Update ohne Deinstallation, ohne zusätzliche pub.dev-Abhängigkeiten und ohne Secrets im Client).
+- **Entscheidung:**
+  1. **Splash-Auth-Guard:** `GoRouter` startet auf der internen Route `/splash` (`SplashScreen`, ohne Shell/Avatar/Firebase) und hält alle geschützten Ziele so lange auf `/splash`, bis der Auth-Status aufgelöst ist; erst danach erfolgt der Redirect auf `/login`, `/profile-setup`, `/group-gate` oder `/home`. `/splash` ist nicht per Deep-Link ansteuerbar.
+  2. **Android GitHub-Releases In-App-Updater (ohne neue Pakete):** Die Update-Quelle wird ausschließlich per `--dart-define=GITHUB_UPDATE_REPO=owner/repo` konfiguriert (Standard leer → ehrlicher Zustand „Update-Quelle nicht konfiguriert“, kein stiller Fallback, keine Tokens im Client). Der Service (`AppUpdateService`) kontaktiert nur HTTPS-URLs vertrauenswürdiger GitHub-Hosts (`api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`), prüft jeden Redirect-Hop, lädt das APK-Asset (bevorzugt `app-release.apk`) mit Fortschritt in `cacheDir/updates/`, verifiziert optionale SHA-256-Prüfsummen und räumt bei Fehlern auf.
+  3. **Nativer Android-Kanal (`com.kafu.kafu/app_update`) & `FileProvider`:** `MainActivity.kt` stellt `getAppVersion`, `getUpdateCacheDir`, `canInstallPackages`, `openInstallSettings`, `installApk` und `computeSha256` bereit; `FileProvider` gibt ausschließlich `cacheDir/updates/` frei, und `installApk` prüft kanonischen Pfad, `.apk`-Endung sowie `REQUEST_INSTALL_PACKAGES`. Die Signaturprüfung beim In-Place-Update erfolgt durch das Android-System.
+- **Auswirkungen:** Kein Flash geschützter Screens beim Start; 100 % lokal und offline testbarer Updater über injizierbare HTTP-/Plattform-Interfaces; iOS/Desktop zeigen ehrlich an, dass In-App-Updates nur unter Android verfügbar sind.
+
+---
+
 ## Offene Entscheidungen (`PRD.md` Abschnitt 11 & `[Annahme]`-Punkte)
 
 Diese Produktentscheidungen liegen beim Nutzer und werden hier festgehalten, sobald sie bestätigt sind:

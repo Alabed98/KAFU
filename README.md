@@ -189,9 +189,12 @@ flutter test integration_test/phase2_realtime_sync_test.dart --dart-define=USE_F
   ```
 - **Release-APK (z. B. für GitHub Releases & In-Place-Updates):**
   ```powershell
-  flutter build apk --release --android-project-arg=kotlin.incremental=false
+  flutter build apk --release --dart-define=GITHUB_UPDATE_REPO=owner/repo --android-project-arg=kotlin.incremental=false
   ```
-  *Hinweis:* `--android-project-arg=kotlin.incremental=false` verhindert unter Windows Laufwerksgrenzen-Fehler des inkrementellen Kotlin-Compilers (z. B. Projekt auf `F:\`, Pub-/Gradle-Cache auf `C:\`).
+  *Hinweise:*
+  - `--android-project-arg=kotlin.incremental=false` verhindert unter Windows Laufwerksgrenzen-Fehler des inkrementellen Kotlin-Compilers (z. B. Projekt auf `F:\`, Pub-/Gradle-Cache auf `C:\`).
+  - **GitHub Releases In-App-Updater (Android):** Wird `GITHUB_UPDATE_REPO=owner/repo` beim Build mitgegeben, prüft KAFU beim App-Start (einmal je Sitzung) sowie manuell unter *Einstellungen → App & Updates* gegen `https://api.github.com/repos/<owner>/<repo>/releases/latest` (ohne Tokens/Secrets in der App; HTTPS & GitHub-Host-Allowlist inkl. Redirect-Prüfung). Ohne `--dart-define=GITHUB_UPDATE_REPO` bleibt der Updater still und zeigt ehrlich „Update-Quelle nicht konfiguriert“.
+  - **Release-Format:** Tag im Format `v<major>.<minor>.<patch>+<build>` (z. B. `v1.0.0+4`, alternativ `1.0.0+4`, `v1.1.0`, `1.0.0-build.4`), angehängtes signiertes APK-Asset bevorzugt als `app-release.apk` (mit demselben Release-Keystore signiert wie die installierte Version für In-Place-Updates) und optional `SHA-256: <64-hex>` in den Release-Notizen zur Integritätsprüfung vor der Installation.
 - **Release-AppBundle (Google Play):**
   ```powershell
   flutter build appbundle --release --android-project-arg=kotlin.incremental=false

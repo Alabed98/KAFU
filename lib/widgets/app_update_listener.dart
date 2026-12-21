@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Runs one silent GitHub Releases update check per app session (Android
 /// only, and only when `GITHUB_UPDATE_REPO` is configured) and offers the
-/// [AppUpdateDialog] when a newer signed APK is published (`ADR-021`).
+/// [AppUpdateDialog] when a newer signed APK is published (`ADR-020`).
 ///
 /// The check waits until the session left the splash/loading state so the
 /// dialog is not removed by the initial auth redirect.

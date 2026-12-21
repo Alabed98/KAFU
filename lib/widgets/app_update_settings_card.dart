@@ -12,7 +12,7 @@ import 'package:kafu/widgets/kafu_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "App & Updates" settings card: installed version, honest updater status
-/// and the manual "Nach Updates suchen" entry point (`ADR-021`).
+/// and the manual "Nach Updates suchen" entry point (`ADR-020`).
 class AppUpdateSettingsCard extends ConsumerWidget {
   const AppUpdateSettingsCard({super.key});
 
@@ -28,13 +28,15 @@ class AppUpdateSettingsCard extends ConsumerWidget {
       color: colors.textSecondary,
     );
 
-    final String versionText = versionAsync.when(
-      data: (version) => version == null
-          ? l10n.appUpdateUnsupported
-          : l10n.appUpdateCurrentVersion(version.displayLabel),
-      loading: () => l10n.appUpdateChecking,
-      error: (_, _) => l10n.appUpdateVersionUnknown,
-    );
+    final String? versionText = state.status == AppUpdateStatus.unsupported
+        ? null
+        : versionAsync.when(
+            data: (version) => version == null
+                ? null
+                : l10n.appUpdateCurrentVersion(version.displayLabel),
+            loading: () => l10n.appUpdateChecking,
+            error: (_, _) => l10n.appUpdateVersionUnknown,
+          );
 
     final (String statusText, Color statusColor) = switch (state.status) {
       AppUpdateStatus.unsupported => (
@@ -105,12 +107,14 @@ class AppUpdateSettingsCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: KafuSpacing.xs),
-          Text(
-            versionText,
-            key: const Key('settings-app-version-text'),
-            style: secondary,
-          ),
+          if (versionText != null) ...<Widget>[
+            const SizedBox(height: KafuSpacing.xs),
+            Text(
+              versionText,
+              key: const Key('settings-app-version-text'),
+              style: secondary,
+            ),
+          ],
           const SizedBox(height: KafuSpacing.xs),
           Text(
             statusText,

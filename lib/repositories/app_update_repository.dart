@@ -6,7 +6,7 @@ import 'package:kafu/core/errors/app_failure.dart';
 import 'package:kafu/models/app_update_info.dart';
 import 'package:kafu/services/app_update_service.dart';
 
-/// Maps the GitHub Releases updater onto typed [AppFailure]s (`ADR-021`).
+/// Maps the GitHub Releases updater onto typed [AppFailure]s (`ADR-020`).
 class AppUpdateRepository {
   const AppUpdateRepository(this._service);
 

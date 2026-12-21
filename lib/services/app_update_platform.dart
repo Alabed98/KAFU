@@ -49,7 +49,7 @@ class MethodChannelAppUpdatePlatform implements AppUpdatePlatform {
     final name = map?['versionName'];
     final code = map?['versionCode'];
     final version = name is String && code is int
-        ? AppVersion.tryParse('$name+$code')
+        ? AppVersion.tryParse('${name.split('+').first}+$code')
         : null;
     if (version == null) {
       throw const AppUpdateServiceException(

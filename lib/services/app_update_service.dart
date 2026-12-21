@@ -11,7 +11,7 @@ export 'package:kafu/services/app_update_platform.dart';
 /// Discovers, downloads and hands over signed APKs from GitHub Releases.
 ///
 /// Only HTTPS URLs on [trustedHosts] are contacted, every redirect hop is
-/// re-validated, and no token or secret is ever sent (`ADR-021`).
+/// re-validated, and no token or secret is ever sent (`ADR-020`).
 class AppUpdateService {
   AppUpdateService({
     required UpdateHttpClient httpClient,
@@ -68,63 +68,58 @@ class AppUpdateService {
 
   Future<void> installApk(String filePath) => _platform.installApk(filePath);
 
+  static Never _fail(AppUpdateFailureReason reason) =>
+      throw AppUpdateServiceException(reason);
+
   /// Fetches `GET /repos/{repo}/releases/latest` and parses its APK asset.
   Future<AppReleaseInfo> fetchLatestRelease(String repo) async {
     if (!isValidRepo(repo)) {
-      throw const AppUpdateServiceException(
-        AppUpdateFailureReason.notConfigured,
-      );
+      _fail(AppUpdateFailureReason.notConfigured);
     }
-    final uri = Uri.https('api.github.com', '/repos/${repo.trim()}/releases/latest');
+    final uri = Uri.https(
+      'api.github.com',
+      '/repos/${repo.trim()}/releases/latest',
+    );
     final response = await _getFollowingRedirects(uri, _apiHeaders);
     if (response.statusCode != HttpStatus.ok) {
       await _drain(response);
-      throw switch (response.statusCode) {
-        HttpStatus.notFound => const AppUpdateServiceException(
-          AppUpdateFailureReason.noRelease,
-        ),
-        HttpStatus.forbidden || HttpStatus.tooManyRequests =>
-          const AppUpdateServiceException(AppUpdateFailureReason.rateLimited),
-        _ => HttpException('GitHub API status ${response.statusCode}'),
-      };
+      switch (response.statusCode) {
+        case HttpStatus.notFound:
+          _fail(AppUpdateFailureReason.noRelease);
+        case HttpStatus.forbidden || HttpStatus.tooManyRequests:
+          _fail(AppUpdateFailureReason.rateLimited);
+        default:
+          throw HttpException('GitHub API status ${response.statusCode}');
+      }
     }
     final bytes = <int>[];
     await for (final chunk in response.body.timeout(idleTimeout)) {
       bytes.addAll(chunk);
       if (bytes.length > maxApiResponseBytes) {
-        throw const AppUpdateServiceException(
-          AppUpdateFailureReason.invalidRelease,
-        );
+        _fail(AppUpdateFailureReason.invalidRelease);
       }
     }
     final Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(bytes));
     } on FormatException {
-      throw const AppUpdateServiceException(
-        AppUpdateFailureReason.invalidRelease,
-      );
+      _fail(AppUpdateFailureReason.invalidRelease);
     }
     if (decoded is! Map<String, dynamic>) {
-      throw const AppUpdateServiceException(
-        AppUpdateFailureReason.invalidRelease,
-      );
+      _fail(AppUpdateFailureReason.invalidRelease);
     }
     return parseRelease(decoded);
   }
 
   /// Parses a GitHub release JSON object into [AppReleaseInfo].
   static AppReleaseInfo parseRelease(Map<String, dynamic> json) {
-    const invalid = AppUpdateServiceException(
-      AppUpdateFailureReason.invalidRelease,
-    );
     if (json['draft'] == true || json['prerelease'] == true) {
-      throw const AppUpdateServiceException(AppUpdateFailureReason.noRelease);
+      _fail(AppUpdateFailureReason.noRelease);
     }
     final tagName = json['tag_name'];
     final version = tagName is String ? AppVersion.tryParse(tagName) : null;
     if (tagName is! String || version == null) {
-      throw invalid;
+      _fail(AppUpdateFailureReason.invalidRelease);
     }
     final rawAssets = json['assets'];
     final apkAssets = (rawAssets is List ? rawAssets : const <Object?>[])
@@ -135,7 +130,7 @@ class AppUpdateService {
         })
         .toList();
     if (apkAssets.isEmpty) {
-      throw const AppUpdateServiceException(AppUpdateFailureReason.noApkAsset);
+      _fail(AppUpdateFailureReason.noApkAsset);
     }
     final asset = apkAssets.firstWhere(
       (asset) => asset['name'] == preferredApkName,
@@ -144,9 +139,7 @@ class AppUpdateService {
     final rawUrl = asset['browser_download_url'];
     final url = rawUrl is String ? Uri.tryParse(rawUrl) : null;
     if (url == null || !isTrustedUrl(url)) {
-      throw const AppUpdateServiceException(
-        AppUpdateFailureReason.untrustedSource,
-      );
+      _fail(AppUpdateFailureReason.untrustedSource);
     }
     final size = asset['size'];
     final body = json['body'] is String ? json['body'] as String : '';
@@ -194,18 +187,14 @@ class AppUpdateService {
       );
       if (response.statusCode != HttpStatus.ok) {
         await _drain(response);
-        throw const AppUpdateServiceException(
-          AppUpdateFailureReason.downloadFailed,
-        );
+        _fail(AppUpdateFailureReason.downloadFailed);
       }
       final expected = release.apkSizeBytes > 0
           ? release.apkSizeBytes
           : response.contentLength ?? 0;
       if (expected > maxApkBytes) {
         await _drain(response);
-        throw const AppUpdateServiceException(
-          AppUpdateFailureReason.downloadFailed,
-        );
+        _fail(AppUpdateFailureReason.downloadFailed);
       }
       sink = part.openWrite();
       var received = 0;
@@ -214,9 +203,7 @@ class AppUpdateService {
       await for (final chunk in response.body.timeout(idleTimeout)) {
         received += chunk.length;
         if (received > maxApkBytes) {
-          throw const AppUpdateServiceException(
-            AppUpdateFailureReason.downloadFailed,
-          );
+          _fail(AppUpdateFailureReason.downloadFailed);
         }
         sink.add(chunk);
         if (expected > 0) {
@@ -232,18 +219,14 @@ class AppUpdateService {
       sink = null;
       if (received == 0 ||
           (release.apkSizeBytes > 0 && received != release.apkSizeBytes)) {
-        throw const AppUpdateServiceException(
-          AppUpdateFailureReason.downloadFailed,
-        );
+        _fail(AppUpdateFailureReason.downloadFailed);
       }
       await part.rename(target.path);
       final sha = release.expectedSha256;
       if (sha != null) {
         final actual = await _platform.computeSha256(target.path);
         if (actual.trim().toLowerCase() != sha) {
-          throw const AppUpdateServiceException(
-            AppUpdateFailureReason.checksumMismatch,
-          );
+          _fail(AppUpdateFailureReason.checksumMismatch);
         }
       }
       onProgress?.call(1);
@@ -267,9 +250,7 @@ class AppUpdateService {
     var current = uri;
     for (var hop = 0; hop <= maxRedirects; hop++) {
       if (!isTrustedUrl(current)) {
-        throw const AppUpdateServiceException(
-          AppUpdateFailureReason.untrustedSource,
-        );
+        _fail(AppUpdateFailureReason.untrustedSource);
       }
       final response = await _http.get(current, headers: headers);
       if (!_isRedirect(response.statusCode)) {
@@ -278,13 +259,11 @@ class AppUpdateService {
       await _drain(response);
       final location = response.location;
       if (location == null || location.isEmpty) {
-        throw const AppUpdateServiceException(
-          AppUpdateFailureReason.downloadFailed,
-        );
+        _fail(AppUpdateFailureReason.downloadFailed);
       }
       current = current.resolve(location);
     }
-    throw const AppUpdateServiceException(AppUpdateFailureReason.downloadFailed);
+    _fail(AppUpdateFailureReason.downloadFailed);
   }
 
   static bool _isRedirect(int status) =>

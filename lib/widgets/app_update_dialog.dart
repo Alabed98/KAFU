@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Dark-Mode modal guiding through a GitHub Releases in-app update:
 /// version comparison, release notes, download progress, install permission
-/// guidance and retry (`ADR-021`).
+/// guidance and retry (`ADR-020`).
 class AppUpdateDialog extends ConsumerWidget {
   const AppUpdateDialog({super.key});
 
