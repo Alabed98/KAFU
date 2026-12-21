@@ -1,0 +1,148 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default Deny: nothing is allowed unless explicitly granted below.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isImageUnder10Mb() {
+      return request.resource != null
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType != null
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|heic|heif)');
+    }
+
+    function isVideoUnder100Mb() {
+      return request.resource != null
+        && request.resource.size <= 100 * 1024 * 1024
+        && request.resource.contentType != null
+        && request.resource.contentType.matches('video/(mp4|quicktime|webm|3gpp)');
+    }
+
+    function isAudioUnder15Mb() {
+      return request.resource != null
+        && request.resource.size <= 15 * 1024 * 1024
+        && request.resource.contentType != null
+        && request.resource.contentType.matches('audio/(mp4|m4a|x-m4a|aac|mpeg|ogg|webm|wav|3gpp)');
+    }
+
+    function isValidChatMediaUpload() {
+      return isImageUnder10Mb() || isVideoUnder100Mb() || isAudioUnder15Mb();
+    }
+
+    function hasValidUploaderMetadata() {
+      return request.resource != null
+        && request.resource.metadata != null
+        && 'uploaderUid' in request.resource.metadata
+        && request.resource.metadata.uploaderUid == request.auth.uid;
+    }
+
+    function isMediaUploader() {
+      return resource != null
+        && resource.metadata != null
+        && 'uploaderUid' in resource.metadata
+        && resource.metadata.uploaderUid == request.auth.uid;
+    }
+
+    function userDocPath(uid) {
+      return /databases/(default)/documents/users/$(uid);
+    }
+
+    function groupMemberPath(groupId, uid) {
+      return /databases/(default)/documents/groups/$(groupId)/groupMembers/$(uid);
+    }
+
+    function chatDocPath(groupId, chatId) {
+      return /databases/(default)/documents/groups/$(groupId)/chats/$(chatId);
+    }
+
+    function isGroupMember(groupId) {
+      return isSignedIn() && firestore.exists(groupMemberPath(groupId, request.auth.uid));
+    }
+
+    function isGroupAdmin(groupId) {
+      return isGroupMember(groupId)
+        && firestore.get(groupMemberPath(groupId, request.auth.uid)).data.role == 'admin';
+    }
+
+    // Group main chat is accessible to all group members; private chats are strictly
+    // restricted to chat.participantIds with ZERO admin bypass.
+    function canAccessChatMedia(groupId, chatId) {
+      return isGroupMember(groupId)
+        && (
+          chatId == 'group_main'
+          || (
+            firestore.exists(chatDocPath(groupId, chatId))
+            && firestore.get(chatDocPath(groupId, chatId)).data.type == 'private'
+            && firestore.get(chatDocPath(groupId, chatId)).data.participantIds is list
+            && request.auth.uid in firestore.get(chatDocPath(groupId, chatId)).data.participantIds
+          )
+        );
+    }
+
+    function hasSharedActiveGroup(userData) {
+      return userData != null
+        && ('activeGroupId' in userData)
+        && userData.activeGroupId is string
+        && userData.activeGroupId.size() > 0
+        && isGroupMember(userData.activeGroupId);
+    }
+
+    function sharesActiveGroup(targetUid) {
+      return isSignedIn()
+        && firestore.exists(userDocPath(targetUid))
+        && hasSharedActiveGroup(firestore.get(userDocPath(targetUid)).data);
+    }
+
+    // User avatar: owner can upload/update/delete (raster image, <= 10 MB);
+    // only owner or co-members sharing the user's active group can read.
+    match /users/{uid}/avatar/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || sharesActiveGroup(uid));
+      allow create, update: if isSignedIn() && request.auth.uid == uid && isImageUnder10Mb();
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Group avatar: group members can read; group admins can upload/update/delete (image/*, <= 10 MB).
+    match /groups/{groupId}/avatar/{fileName} {
+      allow read: if isGroupMember(groupId);
+      allow create, update: if isGroupAdmin(groupId) && isImageUnder10Mb();
+      allow delete: if isGroupAdmin(groupId);
+    }
+
+    // Chat media (CHAT-2): membership & private-chat participant isolation, MIME & size limits,
+    // uploaderUid customMetadata required; delete by uploader or group admin (group_main ONLY).
+    match /groups/{groupId}/chats/{chatId}/{messageId}/{fileName} {
+      allow read: if canAccessChatMedia(groupId, chatId);
+      allow create: if canAccessChatMedia(groupId, chatId)
+        && hasValidUploaderMetadata()
+        && isValidChatMediaUpload();
+      allow update: if canAccessChatMedia(groupId, chatId)
+        && isMediaUploader()
+        && hasValidUploaderMetadata()
+        && isValidChatMediaUpload();
+      allow delete: if canAccessChatMedia(groupId, chatId)
+        && (isMediaUploader() || (chatId == 'group_main' && isGroupAdmin(groupId)));
+    }
+
+    // Restaurant images (RES-1): group members read/upload (raster image <= 10 MB, no SVG,
+    // uploaderUid customMetadata required); delete by uploader or group admin.
+    match /groups/{groupId}/restaurants/{restaurantId}/{fileName} {
+      allow read: if isGroupMember(groupId);
+      allow create: if isGroupMember(groupId)
+        && hasValidUploaderMetadata()
+        && isImageUnder10Mb();
+      allow update: if isGroupMember(groupId)
+        && isMediaUploader()
+        && hasValidUploaderMetadata()
+        && isImageUnder10Mb();
+      allow delete: if isGroupMember(groupId)
+        && (isMediaUploader() || isGroupAdmin(groupId));
+    }
+  }
+}

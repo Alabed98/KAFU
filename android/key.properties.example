@@ -1,0 +1,7 @@
+# Kopiere diese Datei lokal nach android/key.properties (durch .gitignore ausgeschlossen)
+# und trage die lokalen Zugangsdaten deines Release-Keystores ein.
+# Niemals echte Passwoerter oder *.jks-Dateien in Git einchecken!
+storePassword=CHANGE_ME_STORE_PASSWORD
+keyPassword=CHANGE_ME_KEY_PASSWORD
+keyAlias=kafu-upload
+storeFile=upload-keystore.jks

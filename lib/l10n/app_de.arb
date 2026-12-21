@@ -1,0 +1,892 @@
+{
+  "@@locale": "de",
+  "appName": "KAFU",
+  "appTagline": "Deine private Freundesgruppe",
+
+  "navHome": "Home",
+  "navChat": "Chat",
+  "navEvents": "Events",
+  "navFootball": "Fußball",
+  "navKafu": "KAFU",
+  "navOpenSettings": "Einstellungen öffnen",
+
+  "commonLoading": "Wird geladen…",
+  "commonRetry": "Erneut versuchen",
+  "commonCancel": "Abbrechen",
+  "commonSave": "Speichern",
+  "commonContinue": "Weiter",
+  "commonBack": "Zurück",
+  "commonClose": "Schließen",
+  "commonConfirm": "Bestätigen",
+  "commonDelete": "Löschen",
+  "commonCopy": "Kopieren",
+  "commonCopied": "Kopiert",
+  "commonEmptyTitle": "Noch nichts da",
+  "commonEmptySubtitle": "Sobald es neue Inhalte gibt, erscheinen sie hier.",
+  "commonErrorTitle": "Etwas ist schiefgelaufen",
+  "commonErrorGeneric": "Bitte versuche es gleich noch einmal.",
+  "commonPhaseBadge": "Phase {phase}",
+  "@commonPhaseBadge": {
+    "placeholders": {
+      "phase": {
+        "type": "int"
+      }
+    }
+  },
+
+  "errorNetwork": "Keine Verbindung möglich. Bitte prüfe dein Internet.",
+  "errorUnauthorized": "Bitte melde dich erneut an.",
+  "errorForbidden": "Du hast keine Berechtigung für diese Aktion.",
+  "errorGroupFull": "Diese Gruppe ist voll (maximal 10 Mitglieder).",
+  "errorInviteInvalid": "Dieser Einladungscode ist ungültig, abgelaufen oder wurde widerrufen.",
+  "errorLastAdmin": "Als einziger Admin musst du zuerst ein anderes Mitglied zum Admin ernennen.",
+
+  "authLoginTitle": "Anmelden",
+  "authLoginSubtitle": "Schön, dass du wieder da bist.",
+  "authRegisterTitle": "Konto erstellen",
+  "authRegisterSubtitle": "Starte mit deiner privaten Gruppe bei KAFU.",
+  "authForgotPasswordTitle": "Passwort zurücksetzen",
+  "authForgotPasswordSubtitle": "Gib deine E-Mail-Adresse ein. Wir senden dir einen Link zum Zurücksetzen.",
+  "authResetLinkSent": "Falls für diese E-Mail-Adresse ein Konto existiert, haben wir dir einen Link zum Zurücksetzen gesendet.",
+  "authEmailLabel": "E-Mail",
+  "authPasswordLabel": "Passwort",
+  "authPasswordConfirmLabel": "Passwort bestätigen",
+  "authShowPassword": "Passwort anzeigen",
+  "authHidePassword": "Passwort verbergen",
+  "authLoginButton": "Anmelden",
+  "authRegisterButton": "Registrieren",
+  "authSendResetLink": "Link senden",
+  "authForgotPasswordAction": "Passwort vergessen?",
+  "authNoAccountAction": "Noch kein Konto? Registrieren",
+  "authHasAccountAction": "Bereits ein Konto? Anmelden",
+  "authBackToLogin": "Zurück zur Anmeldung",
+
+  "validationEmailRequired": "Bitte gib deine E-Mail-Adresse ein.",
+  "validationEmailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+  "validationPasswordRequired": "Bitte gib dein Passwort ein.",
+  "validationNewPasswordRequired": "Bitte gib ein Passwort ein.",
+  "validationPasswordMinLength": "Das Passwort muss mindestens {min} Zeichen lang sein.",
+  "@validationPasswordMinLength": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "validationPasswordConfirmRequired": "Bitte bestätige dein Passwort.",
+  "validationPasswordMismatch": "Die Passwörter stimmen nicht überein.",
+  "validationCurrentPasswordRequired": "Bitte gib dein aktuelles Passwort ein.",
+  "validationSettingsNewPasswordRequired": "Bitte gib ein neues Passwort ein.",
+  "validationSettingsNewPasswordMinLength": "Das neue Passwort muss mindestens {min} Zeichen lang sein.",
+  "@validationSettingsNewPasswordMinLength": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "validationSettingsNewPasswordSame": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
+  "validationSettingsPasswordConfirmRequired": "Bitte bestätige dein neues Passwort.",
+  "validationDisplayNameRequired": "Bitte gib einen Anzeigenamen ein.",
+  "validationDisplayNameMaxLength": "Der Anzeigename darf maximal {max} Zeichen lang sein.",
+  "@validationDisplayNameMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "validationUsernameMinLength": "Der Benutzername muss mindestens {min} Zeichen lang sein.",
+  "@validationUsernameMinLength": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "validationUsernameMaxLength": "Der Benutzername darf maximal {max} Zeichen lang sein.",
+  "@validationUsernameMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "validationUsernameChars": "Erlaubt sind Buchstaben, Zahlen sowie . _ - ohne Leerzeichen.",
+  "validationGroupNameRequired": "Bitte gib einen Gruppennamen ein.",
+  "validationGroupNameMaxLength": "Der Gruppenname darf maximal {max} Zeichen lang sein.",
+  "@validationGroupNameMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+
+  "profileSetupTitle": "Profil einrichten",
+  "profileSetupSubtitle": "So sehen dich die anderen in deiner Gruppe.",
+  "profileUsernameLabel": "Benutzername",
+  "profileDisplayNameLabel": "Anzeigename",
+  "profileBirthdayLabel": "Geburtstag (optional)",
+  "profileBirthdayUnset": "Nicht festgelegt",
+  "profilePickAvatar": "Profilbild wählen",
+  "profileSaveButton": "Profil speichern",
+  "profileSavedMessage": "Profil wurde gespeichert.",
+
+  "groupGateTitle": "Deine KAFU-Gruppe",
+  "groupGateSubtitle": "Erstelle eine neue private Gruppe für bis zu 10 Freunde oder tritt per Einladungscode bei.",
+  "groupCreateTitle": "Gruppe erstellen",
+  "groupCreateSubtitle": "Lege Namen und optionales Bild für eure Gruppe fest.",
+  "groupCreateAction": "Neue Gruppe erstellen",
+  "groupJoinTitle": "Gruppe beitreten",
+  "groupJoinSubtitle": "Gib den Einladungscode ein, den dir ein Admin geschickt hat.",
+  "groupJoinAction": "Per Einladungscode beitreten",
+  "groupNameLabel": "Gruppenname",
+  "groupPhotoLabel": "Gruppenbild (optional)",
+  "groupInviteCodeLabel": "Einladungscode",
+  "groupInviteCodeHint": "Code oder Einladungslink",
+  "groupInviteRuleHint": "Einladungscodes sind 7 Tage gültig. Maximal 10 Mitglieder pro Gruppe.",
+  "groupManagementTitle": "Gruppenverwaltung",
+  "groupMembersTitle": "Mitglieder",
+  "groupMemberCount": "{count} von {max} Mitgliedern",
+  "@groupMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMemberSelfLabel": "{name} (Du)",
+  "@groupMemberSelfLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInvitationsTitle": "Einladungen",
+  "groupInvitationsEmptySubtitle": "Erstelle einen Einladungscode, um Freunde in eure Gruppe einzuladen.",
+  "groupCreateInvitation": "Einladungscode erstellen",
+  "groupRevokeInvitation": "Widerrufen",
+  "groupInviteValidUntil": "Gültig bis {date}",
+  "@groupInviteValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInviteStatusActive": "Aktiv",
+  "groupInviteStatusExpired": "Abgelaufen",
+  "groupInviteStatusRevoked": "Widerrufen",
+  "groupInviteRevokeConfirmBody": "Dieser Einladungscode wird sofort ungültig und kann nicht mehr für den Beitritt genutzt werden.",
+  "groupRoleAdmin": "Admin",
+  "groupRoleMember": "Mitglied",
+  "groupPromoteAdmin": "Zum Admin ernennen",
+  "groupPromoteConfirmBody": "{name} erhält Admin-Rechte und kann Einladungen, Gruppendaten und Mitglieder verwalten.",
+  "@groupPromoteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupDemoteAdmin": "Admin-Rechte entfernen",
+  "groupDemoteConfirmBody": "{name} wird wieder zu einem regulären Mitglied herabgestuft.",
+  "@groupDemoteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupRemoveMember": "Mitglied entfernen",
+  "groupRemoveConfirmBody": "{name} wird aus dieser Gruppe entfernt und verliert sofort den Zugriff auf Gruppendaten.",
+  "@groupRemoveConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLeaveAction": "Gruppe verlassen",
+  "groupLeaveSoleMemberBody": "Du bist das einzige Mitglied dieser Gruppe. Wenn du sie verlässt, wird die Gruppe dauerhaft gelöscht.",
+  "groupLeaveLastAdminExtra": "Bist du hingegen das einzige Mitglied, wird die Gruppe beim Verlassen gelöscht.",
+  "groupLeaveConfirmBody": "Möchtest du diese Gruppe wirklich verlassen? Du kannst danach nur mit einem neuen Einladungscode wieder beitreten.",
+  "groupLeaveRuleHint": "Als letzter Admin musst du zuerst einen Nachfolger ernennen, wenn noch weitere Mitglieder in der Gruppe sind. Bist du allein, wird die Gruppe gelöscht.",
+
+  "settingsTitle": "Einstellungen",
+  "settingsProfileTitle": "Profil bearbeiten",
+  "settingsPasswordTitle": "Passwort ändern",
+  "settingsPasswordChangedMessage": "Dein Passwort wurde erfolgreich geändert.",
+  "settingsCurrentPasswordLabel": "Aktuelles Passwort",
+  "settingsNewPasswordLabel": "Neues Passwort",
+  "settingsPrivacyTitle": "Datenschutz",
+  "settingsPrivacySubtitle": "EU-Datenverarbeitung (europe-west3), Datenminimierung und Löschrechte.",
+  "settingsPrivacyDraftBody": "Erstfassung (Phase 1): KAFU speichert nur notwendige Konto- und Profildaten in der EU-Region europe-west3. Du kannst dein Konto jederzeit hier löschen; die finale Datenschutzerklärung folgt vor dem Release.",
+  "settingsMembersTitle": "Mitgliederverwaltung",
+  "settingsLogoutAction": "Abmelden",
+  "settingsDeleteAccountAction": "Account löschen",
+  "settingsDeleteAccountWarning": "Deine persönlichen Daten und eigenen Medien werden entfernt. Nachrichten und Ausgaben bleiben anonymisiert erhalten, damit Verläufe und Salden stimmen.",
+
+  "homeGreeting": "Hallo, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homePhase1Title": "Gruppe ist startklar",
+  "homePhase1Body": "Der Live-Aktivitätsfeed, das nächste Event, neueste Nachrichten und Schnellaktionen werden in Phase 2 freigeschaltet.",
+
+  "chatPhase2Title": "Chat kommt in Phase 2",
+  "chatPhase2Body": "Gruppenchat, private Einzelchats, Medien und Live-Umfragen folgen im nächsten Ausbauschritt.",
+
+  "eventsPhase2Title": "Events kommen in Phase 2",
+  "eventsPhase2Body": "Gemeinsame Treffen, Zu- und Absagen, Kommentare und der Gruppenkalender folgen in Phase 2.",
+
+  "footballPhase3Title": "Fußball & Tippspiel kommen in Phase 3",
+  "footballPhase3Body": "Spielplan, Tippspiel bis zum Anpfiff, Ranglisten und Challenges werden in Phase 3 ergänzt.",
+
+  "kafuOverviewTitle": "KAFU-Bereich",
+  "kafuOverviewBody": "Verwalte hier deine Gruppe. Erinnerungsalbum, Geburtstage, Statistiken und die KAFU-Kasse folgen in Phase 4.",
+  "kafuOpenGroupManagement": "Gruppenverwaltung öffnen",
+  "kafuModuleExpenses": "KAFU-Kasse",
+  "kafuModuleAlbum": "Erinnerungsalbum",
+  "kafuModuleBirthdays": "Geburtstage",
+  "kafuModuleStats": "Statistiken",
+
+  "wave1RouteNoticeTitle": "Konto- & Gruppen-Anbindung in Arbeit",
+  "wave1RouteNoticeBody": "Diese Ansicht ist das vorbereitete Grundgerüst aus Phase 1 (Fundament) und wird im nächsten Schritt mit Firebase Auth und Cloud Functions verbunden.",
+
+  "homeMembersCount": "{count} Mitglieder",
+  "@homeMembersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeQuickActionsTitle": "Schnellaktionen",
+  "homeQuickActionCreateEvent": "Treffen erstellen",
+  "homeQuickActionWriteMessage": "Nachricht schreiben",
+  "homeNextEventTitle": "Nächstes Event",
+  "homeNextEventEmptyTitle": "Kein Event geplant",
+  "homeNextEventEmptyBody": "Erstelle das nächste Treffen für eure Gruppe.",
+  "homeNextEventOpenAction": "Details ansehen",
+  "homeLatestMessagesTitle": "Neueste Nachrichten",
+  "homeLatestMessagesEmptyTitle": "Noch keine Nachrichten",
+  "homeLatestMessagesEmptyBody": "Schreibe die erste Nachricht im Gruppenchat.",
+  "homeOpenGroupChatAction": "Gruppenchat öffnen",
+  "homeOpenPollsTitle": "Offene Umfragen",
+  "homeOpenPollsEmptyTitle": "Keine offenen Umfragen",
+  "homeOpenPollsEmptyBody": "Starte im Chat eine Umfrage, wenn ihr etwas abstimmen wollt.",
+  "homeActivityFeedTitle": "Aktivitäten",
+  "homeActivityFeedEmptyTitle": "Noch keine Aktivitäten",
+  "homeActivityFeedEmptyBody": "Neue Events, Zusagen, Umfragen, Medien und Tipps erscheinen hier automatisch.",
+  "homeActivityLoadMore": "Ältere Aktivitäten laden",
+  "homeActivityPredictionLabel": "Tipp abgegeben",
+  "homeActivityFootballResultLabel": "Spiel ausgewertet",
+  "homePhase3PreviewNote": "Restaurant-Voting und Fußball-Tippspiel folgen in Phase 3.",
+
+  "chatTitle": "Chat",
+  "chatGroupSectionTitle": "Gruppenchat",
+  "chatGroupMainTitle": "Gruppenchat",
+  "chatGroupMainSubtitle": "Alle Mitglieder deiner Gruppe",
+  "chatPrivateSectionTitle": "Private Chats",
+  "chatPrivateEmptyTitle": "Noch keine privaten Chats",
+  "chatPrivateEmptyBody": "Starte einen 1:1-Chat mit einem Gruppenmitglied.",
+  "chatStartPrivateAction": "Neuer Privatchat",
+  "chatStartPrivateTitle": "Mitglied auswählen",
+  "chatStartPrivateEmpty": "Es sind noch keine weiteren Mitglieder in der Gruppe.",
+  "chatNoMessagesYet": "Noch keine Nachrichten",
+  "chatMessageInputHint": "Nachricht schreiben…",
+  "chatSendAction": "Senden",
+  "chatAttachMediaAction": "Medien oder Umfrage hinzufügen",
+  "chatAttachImageGallery": "Bild aus Galerie",
+  "chatAttachImageCamera": "Foto aufnehmen",
+  "chatAttachVideoGallery": "Video aus Galerie",
+  "chatRecordVoiceAction": "Sprachnachricht aufnehmen",
+  "chatStopRecordingAction": "Aufnahme senden",
+  "chatCancelRecordingAction": "Aufnahme abbrechen",
+  "chatRecordingLabel": "Aufnahme läuft ({duration})",
+  "@chatRecordingLabel": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCreatePollAction": "Umfrage erstellen",
+  "chatLoadOlderAction": "Ältere Nachrichten laden",
+  "chatLoadingOlder": "Ältere Nachrichten werden geladen…",
+  "chatEmptyRoomTitle": "Noch keine Nachrichten",
+  "chatEmptyRoomBody": "Schreibe eine Nachricht, teile Medien oder starte eine Umfrage.",
+  "chatMessageSending": "Wird gesendet…",
+  "chatMessageFailed": "Senden fehlgeschlagen",
+  "chatMessageRetryAction": "Erneut senden",
+  "chatMessageDiscardAction": "Verwerfen",
+  "chatMessageEdited": "Bearbeitet",
+  "chatMessageDeleted": "Diese Nachricht wurde gelöscht.",
+  "chatMessageAnonymizedAuthor": "Gelöschtes Mitglied",
+  "chatMessagePinnedBanner": "Angepinnte Nachricht",
+  "chatMessagePinAction": "Anpinnen",
+  "chatMessageUnpinAction": "Lösen",
+  "chatMessageReplyAction": "Antworten",
+  "chatMessageEditAction": "Bearbeiten",
+  "chatMessageDeleteAction": "Löschen",
+  "chatMessageDeleteConfirmTitle": "Nachricht löschen?",
+  "chatMessageDeleteConfirmBody": "Der Inhalt dieser Nachricht wird für alle Teilnehmer entfernt.",
+  "chatMessageReactAction": "Reagieren",
+  "chatReplyingTo": "Antwort an {name}",
+  "@chatReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEditingMessage": "Nachricht bearbeiten",
+  "chatReadByCount": "Gelesen von {count}",
+  "@chatReadByCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatReadStatusSent": "Gesendet",
+  "chatMediaImageLabel": "Bild",
+  "chatMediaVideoLabel": "Video",
+  "chatMediaAudioLabel": "Sprachnachricht",
+  "chatVideoOpenAction": "Video abspielen",
+  "chatAudioPlayAction": "Abspielen",
+  "chatAudioPauseAction": "Pausieren",
+
+  "pollTitle": "Umfrage",
+  "pollCreateTitle": "Neue Umfrage",
+  "pollQuestionLabel": "Frage",
+  "pollQuestionHint": "Wohin geht es am Wochenende?",
+  "pollOptionsLabel": "Antwortmöglichkeiten",
+  "pollOptionHint": "Option {number}",
+  "@pollOptionHint": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pollAddOptionAction": "Option hinzufügen",
+  "pollRemoveOptionAction": "Option entfernen",
+  "pollCreateSubmit": "Umfrage senden",
+  "pollClosedBadge": "Beendet",
+  "pollOpenBadge": "Offen",
+  "pollCloseAction": "Umfrage beenden",
+  "pollCloseConfirmBody": "Nach dem Beenden können keine Stimmen mehr abgegeben oder geändert werden.",
+  "pollVoteCount": "{count, plural, =0{Keine Stimmen} =1{1 Stimme} other{{count} Stimmen}}",
+  "@pollVoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollYourVoteBadge": "Deine Stimme",
+  "pollChangeVoteHint": "Tippe auf eine Option, um deine Stimme abzugeben oder zu ändern.",
+
+  "eventsTitle": "Events",
+  "eventsTabUpcoming": "Anstehend",
+  "eventsTabCalendar": "Kalender",
+  "eventsTabPast": "Vergangen",
+  "eventsCreateAction": "Event erstellen",
+  "eventsUpcomingEmptyTitle": "Keine anstehenden Events",
+  "eventsUpcomingEmptyBody": "Plane euer nächstes gemeinsames Treffen.",
+  "eventsPastEmptyTitle": "Noch keine vergangenen Events",
+  "eventsPastEmptyBody": "Abgeschlossene Treffen erscheinen automatisch hier.",
+  "eventsCalendarNoEventsForDay": "Keine Events an diesem Tag.",
+  "eventsFilterAllCategories": "Alle",
+  "eventCategoryDowntown": "Innenstadt",
+  "eventCategoryRestaurant": "Restaurant",
+  "eventCategoryBar": "Bar",
+  "eventCategoryClub": "Club",
+  "eventCategoryFootball": "Fußball schauen",
+  "eventCategoryPrivate": "Private Veranstaltung",
+  "eventCategoryOther": "Sonstiges",
+  "eventCreateTitle": "Neues Event",
+  "eventEditTitle": "Event bearbeiten",
+  "eventTitleLabel": "Titel",
+  "eventTitleHint": "z. B. Freitagabend in der Altstadt",
+  "eventDescriptionLabel": "Beschreibung (optional)",
+  "eventDescriptionHint": "Details, Treffhinweise oder Dresscode",
+  "eventCategoryLabel": "Kategorie",
+  "eventDateLabel": "Datum",
+  "eventTimeLabel": "Uhrzeit",
+  "eventLocationLabel": "Treffpunkt",
+  "eventLocationHint": "z. B. Marktplatz oder Bar-Name",
+  "eventBudgetLabel": "Budget in € (optional)",
+  "eventBudgetHint": "z. B. 25,00",
+  "eventSaveAction": "Event speichern",
+  "eventDeleteAction": "Event löschen",
+  "eventDeleteConfirmTitle": "Event löschen?",
+  "eventDeleteConfirmBody": "Das Event und zugehörige Erinnerungen werden dauerhaft entfernt.",
+  "eventDetailTitle": "Event-Details",
+  "eventCreatedBy": "Erstellt von {name}",
+  "@eventCreatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventBudgetValue": "Budget: {amount}",
+  "@eventBudgetValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eventBudgetNone": "Kein Budget angegeben",
+  "eventRsvpSectionTitle": "Deine Antwort",
+  "eventRsvpGoing": "Dabei",
+  "eventRsvpMaybe": "Vielleicht",
+  "eventRsvpDeclined": "Nicht dabei",
+  "eventParticipantsTitle": "Teilnehmer",
+  "eventParticipantsCount": "{going} dabei · {maybe} vielleicht · {declined} abgesagt",
+  "@eventParticipantsCount": {
+    "placeholders": {
+      "going": {
+        "type": "int"
+      },
+      "maybe": {
+        "type": "int"
+      },
+      "declined": {
+        "type": "int"
+      }
+    }
+  },
+  "eventParticipantsEmpty": "Noch keine Rückmeldungen.",
+  "eventCommentsTitle": "Kommentare",
+  "eventCommentInputHint": "Kommentar schreiben…",
+  "eventCommentSendAction": "Kommentar senden",
+  "eventCommentsEmpty": "Noch keine Kommentare zu diesem Event.",
+  "eventCommentDeleteConfirmBody": "Möchtest du diesen Kommentar wirklich löschen?",
+  "eventRemindersTitle": "Erinnerungen",
+  "eventRemindersScheduleHint": "Standardmäßig 24 Stunden und 2 Stunden vor Beginn (in deiner Ortszeit angezeigt).",
+  "eventReminder24hLabel": "24 h vorher: {dateTime}",
+  "@eventReminder24hLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "eventReminder2hLabel": "2 h vorher: {dateTime}",
+  "@eventReminder2hLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "eventRemindersPushPhase3Note": "Zeiten werden serverseitig synchronisiert; Push-Zustellung wird in Phase 3 aktiviert.",
+
+  "kafuMemberProfileTitle": "Mitgliederprofil",
+  "kafuMemberJoinedAt": "Dabei seit {date}",
+  "@kafuMemberJoinedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "kafuMemberStartPrivateChat": "Private Nachricht senden",
+  "kafuMemberStatsTitle": "Persönliche Statistiken",
+  "kafuMemberStatsPhase4Body": "Persönliche Statistiken aus gemeinsamen Events, Uploads, Tippspiel und Aktivitäten folgen in Phase 4 auf Basis echter Gruppendaten.",
+  "kafuMemberNotFound": "Dieses Mitglied wurde in der Gruppe nicht gefunden.",
+  "kafuMembersSectionAction": "Profil ansehen",
+
+  "homeQuickActionProposeRestaurant": "Restaurant vorschlagen",
+  "homeQuickActionSubmitPrediction": "Tipp abgeben",
+  "homeUpcomingMatchesTitle": "Anstehende Spiele",
+  "homeUpcomingMatchesEmptyTitle": "Keine anstehenden Spiele",
+  "homeUpcomingMatchesEmptyBody": "Sobald neue Partien verfügbar sind, erscheinen sie hier.",
+  "homeOpenFootballAction": "Zum Tippspiel",
+  "homeOpenRestaurantsAction": "Restaurant-Voting",
+  "homeOpenRestaurantRoundsTitle": "Offene Restaurant-Runden",
+  "homeOpenNotificationsAction": "Benachrichtigungen öffnen",
+
+  "restaurantsTitle": "Restaurant-Voting",
+  "restaurantsTabRounds": "Abstimmungen",
+  "restaurantsTabProposals": "Vorschläge",
+  "restaurantsProposeAction": "Restaurant vorschlagen",
+  "restaurantsCreateRoundAction": "Runde starten",
+  "restaurantsEmptyTitle": "Noch keine Restaurants vorgeschlagen",
+  "restaurantsEmptyBody": "Schlage das erste Restaurant für eure Gruppe vor.",
+  "restaurantsRoundsEmptyTitle": "Keine Abstimmungsrunden",
+  "restaurantsRoundsEmptyBody": "Starte eine Runde mit mindestens zwei vorgeschlagenen Restaurants.",
+  "restaurantProposeTitle": "Restaurant vorschlagen",
+  "restaurantEditTitle": "Restaurant bearbeiten",
+  "restaurantNameLabel": "Name",
+  "restaurantNameHint": "z. B. Trattoria Da Luigi",
+  "restaurantAddressLabel": "Adresse",
+  "restaurantAddressHint": "z. B. Hauptstraße 12, 60313 Frankfurt",
+  "restaurantPriceLevelLabel": "Preisniveau",
+  "restaurantPriceLevel1": "€ · Günstig",
+  "restaurantPriceLevel2": "€€ · Mittel",
+  "restaurantPriceLevel3": "€€€ · Gehoben",
+  "restaurantPriceLevel4": "€€€€ · Exklusiv",
+  "restaurantNotesLabel": "Infos & Hinweise (optional)",
+  "restaurantNotesHint": "z. B. Gute vegane Optionen, Reservierung empfohlen",
+  "restaurantImagesLabel": "Bilder (optional, max. 5)",
+  "restaurantAddImageAction": "Bild hinzufügen",
+  "restaurantRemoveImageAction": "Bild entfernen",
+  "restaurantSaveAction": "Restaurant speichern",
+  "restaurantDeleteAction": "Restaurant löschen",
+  "restaurantDeleteConfirmTitle": "Restaurant löschen?",
+  "restaurantDeleteConfirmBody": "Dieser Restaurant-Vorschlag und zugehörige Bilder werden dauerhaft entfernt.",
+  "restaurantProposedBy": "Vorgeschlagen von {name}",
+  "@restaurantProposedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restaurantRoundCreateTitle": "Neue Abstimmungsrunde",
+  "restaurantRoundTitleLabel": "Titel der Runde",
+  "restaurantRoundTitleHint": "z. B. Freitagabend Essen gehen",
+  "restaurantRoundSelectCandidatesLabel": "Restaurants auswählen (mind. 2)",
+  "restaurantRoundNeedTwoProposals": "Schlage zuerst mindestens zwei Restaurants vor, um eine Abstimmungsrunde zu starten.",
+  "restaurantRoundClosesAtLabel": "Abstimmung endet am",
+  "restaurantRoundClosesDateLabel": "Enddatum",
+  "restaurantRoundClosesTimeLabel": "Endzeit",
+  "restaurantRoundStartSubmit": "Abstimmung starten",
+  "restaurantRoundDetailTitle": "Restaurant-Abstimmung",
+  "restaurantRoundOpenBadge": "Offen",
+  "restaurantRoundClosedBadge": "Beendet",
+  "restaurantRoundClosesAtValue": "Endet: {dateTime}",
+  "@restaurantRoundClosesAtValue": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "restaurantRoundClosedHint": "Diese Runde ist beendet. Stimmen können nicht mehr geändert werden.",
+  "restaurantRoundVoteHint": "Eine Stimme pro Person – du kannst deine Wahl bis zum Ende der Runde ändern.",
+  "restaurantRoundCloseAction": "Runde beenden",
+  "restaurantRoundCloseConfirmBody": "Nach dem Beenden können keine Stimmen mehr abgegeben oder geändert werden.",
+  "restaurantRoundLeadingBadge": "Führend",
+  "restaurantRoundTiedLeadingBadge": "Gleichstand · Führend",
+  "restaurantRoundTieBanner": "Aktuell Gleichstand – alle führenden Restaurants sind hervorgehoben.",
+  "restaurantRoundYourVoteBadge": "Deine Stimme",
+  "restaurantRoundVoteCount": "{count, plural, =0{Keine Stimmen} =1{1 Stimme} other{{count} Stimmen}}",
+  "@restaurantRoundVoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restaurantRoundNotFound": "Diese Abstimmungsrunde wurde nicht gefunden.",
+
+  "footballTitle": "Fußball",
+  "footballTabMatches": "Spiele",
+  "footballTabStandings": "Tabellen",
+  "footballTabLeaderboard": "Rangliste",
+  "footballTabChallenges": "Challenges",
+  "footballCompetitionAll": "Alle",
+  "footballCompetitionBundesliga": "Bundesliga",
+  "footballCompetitionChampionsLeague": "Champions League",
+  "footballMatchdayLabel": "Spieltag {matchday}",
+  "@footballMatchdayLabel": {
+    "placeholders": {
+      "matchday": {
+        "type": "int"
+      }
+    }
+  },
+  "footballStatusScheduled": "Anstehend",
+  "footballStatusLive": "Live",
+  "footballStatusFinished": "Beendet (90')",
+  "footballStatusPostponed": "Verlegt",
+  "footballStatusCancelled": "Abgesagt",
+  "footballMatchesEmptyTitle": "Keine Spiele gefunden",
+  "footballMatchesEmptyBody": "Für diesen Wettbewerb liegen aktuell keine Spiele vor.",
+  "footballMatchDetailTitle": "Spieldetails & Tipp",
+  "footballMatchNotFound": "Dieses Spiel wurde nicht gefunden.",
+  "footballKickoffLabel": "Anpfiff: {dateTime}",
+  "@footballKickoffLabel": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "footballScore90Label": "Ergebnis nach 90 Min.",
+  "footballYourPredictionTitle": "Dein Tipp",
+  "footballPredictionHomeLabel": "Tore Heim",
+  "footballPredictionAwayLabel": "Tore Gast",
+  "footballPredictionSaveAction": "Tipp speichern",
+  "footballPredictionUpdateAction": "Tipp ändern",
+  "footballPredictionSavedMessage": "Dein Tipp wurde gespeichert.",
+  "footballPredictionLockedHint": "Der Anpfiff ist erfolgt – Tipps sind ab jetzt gesperrt.",
+  "footballPredictionCancelledHint": "Dieses Spiel wurde abgesagt und wird nicht gewertet.",
+  "footballPredictionNoneYet": "Noch kein Tipp abgegeben",
+  "footballPredictionValue": "Dein Tipp: {home}:{away}",
+  "@footballPredictionValue": {
+    "placeholders": {
+      "home": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "footballGroupPredictionsTitle": "Tipps der Gruppe",
+  "footballForeignPredictionsHidden": "Fremde Tipps sind bis zum Anpfiff verdeckt und werden danach automatisch sichtbar.",
+  "footballGroupPredictionsEmpty": "Für dieses Spiel wurden noch keine Tipps abgegeben.",
+  "footballPointsBadge": "{points} Pkt.",
+  "@footballPointsBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "footballPointsExactBadge": "Exakt · +5 Pkt.",
+  "footballPointsGoalDiffBadge": "Differenz · +3 Pkt.",
+  "footballPointsTendencyBadge": "Tendenz · +1 Pkt.",
+  "footballPointsZeroBadge": "0 Pkt.",
+  "footballScoringRulesTitle": "Punkteregel (90 Min.)",
+  "footballScoringRulesBody": "5 Pkt. exaktes Ergebnis · 3 Pkt. richtige Tordifferenz (auch bei anderem Unentschieden) · 1 Pkt. richtige Tendenz · 0 Pkt. falsch. Es zählt nur die höchste Stufe.",
+  "footballStandingsEmptyTitle": "Keine Tabelle verfügbar",
+  "footballStandingsEmptyBody": "Sobald Tabellendaten synchronisiert wurden, erscheinen sie hier.",
+  "footballStandingsColRank": "#",
+  "footballStandingsColTeam": "Verein",
+  "footballStandingsColPlayed": "Sp",
+  "footballStandingsColGoalDiff": "Diff",
+  "footballStandingsColPoints": "Pkt",
+  "footballLeaderboardOverall": "Gesamt",
+  "footballLeaderboardMatchday": "Spieltag",
+  "footballLeaderboardEmptyTitle": "Noch keine Rangliste",
+  "footballLeaderboardEmptyBody": "Sobald die ersten Spiele ausgewertet wurden, erscheint hier eure Gruppen-Rangliste.",
+  "footballLeaderboardPoints": "{points} Pkt.",
+  "@footballLeaderboardPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "footballLeaderboardStats": "{exact} exakt · {correct} richtig",
+  "@footballLeaderboardStats": {
+    "placeholders": {
+      "exact": {
+        "type": "int"
+      },
+      "correct": {
+        "type": "int"
+      }
+    }
+  },
+  "footballChallengesTitle": "Gruppen-Challenges",
+  "footballChallengesEmptyTitle": "Noch keine Challenge-Daten",
+  "footballChallengesEmptyBody": "Nach den ersten ausgewerteten Spielen füllen sich die Challenges automatisch.",
+  "footballChallengeBestMatchdayTitle": "Bester Spieltag",
+  "footballChallengeBestMatchdaySubtitle": "Höchste Punktzahl an einem einzelnen Spieltag",
+  "footballChallengeFirstTo100Title": "Zuerst 100 Punkte",
+  "footballChallengeFirstTo100Subtitle": "Wer knackt zuerst die 100-Punkte-Marke?",
+  "footballChallengeMostExactTitle": "Meiste exakte Tipps",
+  "footballChallengeMostExactSubtitle": "Die meisten 5-Punkte-Volltreffer der Gruppe",
+  "footballChallengeNoLeader": "Noch kein Führender",
+  "footballChallengeProgressTo100": "{points} / 100 Punkte",
+  "@footballChallengeProgressTo100": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "footballChallengeExactCount": "{count, plural, =0{0 exakte Tipps} =1{1 exakter Tipp} other{{count} exakte Tipps}}",
+  "@footballChallengeExactCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "footballDemoBadge": "DEMO-MODUS",
+  "footballDemoBannerTitle": "Demo-Modus aktiv (Beispieldaten)",
+  "footballDemoBannerBody": "Es ist derzeit keine externe Fußball-API konfiguriert. Alle gezeigten Spiele, Tipps und Ranglisten sind lokale Beispieldaten und fließen niemals in echte Gruppen-Ranglisten ein.",
+  "footballDemoPreviewToggleLabel": "Demo-Ansicht",
+  "footballDemoResetAction": "Demo zurücksetzen",
+  "footballSyncAction": "Spiele aktualisieren",
+  "footballSyncDemoNotice": "Keine Fußball-API konfiguriert – Demo-Modus bleibt aktiv.",
+  "footballSyncCompletedMessage": "{count} Spiele aktualisiert.",
+  "@footballSyncCompletedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "footballRankLabel": "Platz {rank}",
+  "@footballRankLabel": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "footballPredictionLockedBadge": "Gesperrt",
+  "footballPredictionOpenBadge": "Tipp offen",
+  "footballPredictionScorePending": "Auswertung nach Spielende",
+  "footballPredictionGoalError": "Bitte gib gültige Tore (0–20) ein.",
+  "footballPredictionAfterKickoffError": "Der Anpfiff ist bereits erfolgt. Dein Tipp konnte nicht mehr gespeichert werden.",
+  "footballLeaderboardMatchdaySelectHint": "Spieltag auswählen",
+  "footballLeaderboardNoMatchdays": "Noch keine Spieltage ausgewertet.",
+  "footballChallengeAchievedBadge": "Erreicht!",
+  "footballChallengeBestMatchdayDetail": "{points} Pkt. (Spieltag {matchday})",
+  "@footballChallengeBestMatchdayDetail": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "matchday": {
+        "type": "int"
+      }
+    }
+  },
+  "footballStandingsColWon": "S",
+  "footballStandingsColDrawn": "U",
+  "footballStandingsColLost": "N",
+  "footballDemoIsolationNote": "Demo-Tipps bleiben nur lokal und verändern keine echten Gruppen-Ranglisten.",
+
+  "settingsNotificationsTitle": "Benachrichtigungen",
+  "settingsNotificationsSubtitle": "Push-Mitteilungen einzeln pro Kategorie steuern.",
+  "notificationsSettingsTitle": "Benachrichtigungen",
+  "notificationsMasterToggleTitle": "Benachrichtigungen aktivieren",
+  "notificationsMasterToggleSubtitle": "Steuert alle Push- und In-App-Benachrichtigungen für dein Konto.",
+  "notificationsCategoriesHeader": "Kategorien",
+  "notificationsSelfMuteNote": "Über deine eigenen Aktionen erhältst du keine Benachrichtigung.",
+  "notificationsCategoryChatTitle": "Neue Nachrichten",
+  "notificationsCategoryChatSubtitle": "Gruppenchat und private Einzelchats",
+  "notificationsCategoryInvitationTitle": "Einladungen",
+  "notificationsCategoryInvitationSubtitle": "Neue Gruppen-Einladungen und Beitritte",
+  "notificationsCategoryEventChangeTitle": "Neue & geänderte Events",
+  "notificationsCategoryEventChangeSubtitle": "Wenn Treffen erstellt, geändert oder abgesagt werden",
+  "notificationsCategoryEventReminderTitle": "Event-Erinnerungen",
+  "notificationsCategoryEventReminderSubtitle": "Automatisch 24 Stunden und 2 Stunden vor Beginn",
+  "notificationsCategoryPollTitle": "Neue Umfragen",
+  "notificationsCategoryPollSubtitle": "Umfragen im Gruppenchat und Abstimmungen",
+  "notificationsCategoryKickoffTitle": "Anpfiff-Erinnerungen",
+  "notificationsCategoryKickoffSubtitle": "Kurz vor Anpfiff an offene Tipps erinnern",
+  "notificationsCategoryPredictionResultsTitle": "Tippspiel-Ergebnisse",
+  "notificationsCategoryPredictionResultsSubtitle": "Punkte und Ranglisten-Updates nach Spielende",
+  "notificationsDevicePushTitle": "Push auf diesem Gerät",
+  "notificationsDevicePushEnableAction": "Gerät für Push registrieren",
+  "notificationsDevicePushRegistered": "Dieses Gerät ist für Push-Benachrichtigungen registriert.",
+  "notificationsDevicePushUnavailable": "Push-Berechtigung nicht erteilt oder auf diesem Gerät nicht unterstützt.",
+
+  "notificationsInboxTitle": "Benachrichtigungen",
+  "notificationsMarkAllReadAction": "Alle gelesen",
+  "notificationsInboxEmptyTitle": "Alles auf dem neuesten Stand",
+  "notificationsInboxEmptyBody": "Neue Hinweise zu Chat, Events, Umfragen und dem Tippspiel erscheinen hier.",
+  "notificationsUnreadBadge": "{count} ungelesen",
+  "@notificationsUnreadBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsDeepLinkError": "Das Ziel dieser Benachrichtigung konnte nicht geöffnet werden.",
+  "notificationsMarkReadAction": "Als gelesen markieren",
+  "notificationsAllMarkedReadMessage": "Alle Benachrichtigungen wurden als gelesen markiert.",
+  "notificationsReadLabel": "Gelesen",
+  "notificationsUnreadLabel": "Ungelesen",
+  "notificationsSettingsSavedMessage": "Benachrichtigungseinstellungen gespeichert.",
+  "notificationsOpenSettingsAction": "Benachrichtigungseinstellungen",
+  "notificationsDevicePushDisableAction": "Gerät abmelden",
+  "notificationsDevicePushDisabled": "Push-Benachrichtigungen sind auf diesem Gerät deaktiviert.",
+  "notificationsLoadMoreAction": "Ältere Benachrichtigungen laden",
+  "appUpdateSectionTitle": "App & Updates",
+  "appUpdateCurrentVersion": "Installierte Version: {version}",
+  "@appUpdateCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateVersionUnknown": "Installierte Version nicht verfügbar",
+  "appUpdateNotConfigured": "Update-Quelle nicht konfiguriert",
+  "appUpdateNotConfiguredHint": "Dieser Build enthält keine GitHub-Update-Quelle. Neue Versionen müssen manuell installiert werden.",
+  "appUpdateUnsupported": "In-App-Updates sind nur unter Android verfügbar.",
+  "appUpdateIdle": "Noch nicht nach Updates gesucht.",
+  "appUpdateCheckAction": "Nach Updates suchen",
+  "appUpdateChecking": "Suche nach Updates …",
+  "appUpdateUpToDate": "Du nutzt die neueste Version.",
+  "appUpdateAvailableStatus": "Neue Version {version} verfügbar",
+  "@appUpdateAvailableStatus": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateShowAction": "Update anzeigen",
+  "appUpdateDialogTitle": "Update verfügbar",
+  "appUpdateNewVersion": "Neue Version: {version}",
+  "@appUpdateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateReleaseNotesTitle": "Neuerungen",
+  "appUpdateNoReleaseNotes": "Keine Versionshinweise vorhanden.",
+  "appUpdateDownloadSize": "Downloadgröße: {size} MB",
+  "@appUpdateDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateLaterAction": "Später",
+  "appUpdateNowAction": "Jetzt aktualisieren",
+  "appUpdateDownloading": "Wird heruntergeladen … {percent} %",
+  "@appUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdatePermissionTitle": "Installation erlauben",
+  "appUpdatePermissionBody": "Damit KAFU das Update installieren kann, erlaube in den Android-Einstellungen „Unbekannte Apps installieren“ für KAFU und tippe danach auf „Installieren“.",
+  "appUpdateOpenSettingsAction": "Einstellungen öffnen",
+  "appUpdateInstallAction": "Installieren",
+  "appUpdateInstallStarted": "Der Android-Installer wurde geöffnet. Bestätige dort die Aktualisierung – deine Daten bleiben erhalten.",
+  "appUpdateRetryAction": "Erneut versuchen",
+  "appUpdateCloseAction": "Schließen",
+  "appUpdateErrorVersionUnavailable": "Die installierte Version konnte nicht ermittelt werden.",
+  "appUpdateErrorNoRelease": "Es wurde noch kein veröffentlichtes Release gefunden.",
+  "appUpdateErrorRateLimited": "GitHub meldet zu viele Anfragen. Bitte später erneut versuchen.",
+  "appUpdateErrorInvalidRelease": "Das Release hat ein ungültiges Format (erwartet z. B. v1.0.0+4).",
+  "appUpdateErrorNoApk": "Das Release enthält keine APK-Datei.",
+  "appUpdateErrorUntrusted": "Die Download-Adresse ist nicht vertrauenswürdig und wurde blockiert.",
+  "appUpdateErrorDownload": "Der Download ist fehlgeschlagen. Bitte erneut versuchen.",
+  "appUpdateErrorChecksum": "Die Prüfsumme der heruntergeladenen Datei stimmt nicht. Die Datei wurde gelöscht.",
+  "appUpdateErrorInstall": "Die Installation konnte nicht gestartet werden."
+}

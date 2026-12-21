@@ -1,0 +1,897 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny: nothing is allowed unless explicitly granted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function groupMemberPath(groupId, uid) {
+      return /databases/$(database)/documents/groups/$(groupId)/groupMembers/$(uid);
+    }
+
+    function isGroupMember(groupId) {
+      return isSignedIn() && exists(groupMemberPath(groupId, request.auth.uid));
+    }
+
+    function isGroupAdmin(groupId) {
+      return isGroupMember(groupId)
+        && get(groupMemberPath(groupId, request.auth.uid)).data.role == 'admin';
+    }
+
+    function sharesActiveGroup(userData) {
+      return isSignedIn()
+        && userData != null
+        && ('activeGroupId' in userData)
+        && userData.activeGroupId is string
+        && userData.activeGroupId.size() > 0
+        && isGroupMember(userData.activeGroupId);
+    }
+
+    function isValidUrlString(val) {
+      return val is string
+        && val.size() <= 2048
+        && val.matches('^(https://|http://|gs://).+');
+    }
+
+    function isValidOptionalUrl(data, fieldName) {
+      return !(fieldName in data)
+        || data[fieldName] == null
+        || isValidUrlString(data[fieldName]);
+    }
+
+    function isValidPrivateSettings(data) {
+      return data.keys().hasOnly([
+          'notificationsEnabled',
+          'preferences',
+          'fcmTokens',
+          'email',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('notificationsEnabled' in data) || data.notificationsEnabled is bool)
+        && (!('preferences' in data) || (data.preferences is map && data.preferences.size() <= 20))
+        && (!('fcmTokens' in data) || (data.fcmTokens is list && data.fcmTokens.size() <= 10))
+        && (!('email' in data)
+          || data.email == null
+          || (data.email is string && data.email.size() <= 320))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOptionalString(data, fieldName, maxLen) {
+      return !(fieldName in data)
+        || data[fieldName] == null
+        || (data[fieldName] is string && data[fieldName].size() <= maxLen);
+    }
+
+    function isValidOptionalTimestamp(data, fieldName) {
+      return !(fieldName in data)
+        || data[fieldName] == null
+        || data[fieldName] is timestamp;
+    }
+
+    function isValidOptionalIntRange(data, fieldName, minVal, maxVal) {
+      return !(fieldName in data)
+        || data[fieldName] == null
+        || (data[fieldName] is int
+          && data[fieldName] >= minVal
+          && data[fieldName] <= maxVal);
+    }
+
+    function isValidOptionalBirthday(data) {
+      return !('birthday' in data)
+        || data.birthday == null
+        || data.birthday is timestamp
+        || (data.birthday is string && data.birthday.size() <= 32);
+    }
+
+    function isValidActiveGroupId(data) {
+      return !('activeGroupId' in data)
+        || data.activeGroupId == null
+        || (data.activeGroupId is string
+          && data.activeGroupId.size() > 0
+          && isGroupMember(data.activeGroupId));
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasOnly([
+          'uid',
+          'username',
+          'displayName',
+          'photoUrl',
+          'birthday',
+          'activeGroupId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid == uid
+        && data.username is string
+        && data.username.trim().size() >= 2
+        && data.username.trim().size() <= 30
+        && data.displayName is string
+        && data.displayName.trim().size() >= 1
+        && data.displayName.trim().size() <= 60
+        && isValidOptionalUrl(data, 'photoUrl')
+        && isValidOptionalBirthday(data)
+        && isValidActiveGroupId(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Phase 2 Chat Helpers ---
+
+    function chatPath(groupId, chatId) {
+      return /databases/$(database)/documents/groups/$(groupId)/chats/$(chatId);
+    }
+
+    // Private chats are strictly isolated to participantIds with ZERO admin bypass.
+    function canAccessChatData(groupId, chatData) {
+      return isGroupMember(groupId)
+        && chatData != null
+        && (
+          request.auth.uid in chatData.participantIds
+          || chatData.type == 'group'
+        );
+    }
+
+    function canAccessChat(groupId, chatId) {
+      return isGroupMember(groupId)
+        && exists(chatPath(groupId, chatId))
+        && canAccessChatData(groupId, get(chatPath(groupId, chatId)).data);
+    }
+
+    function isGroupChat(groupId, chatId) {
+      return isGroupMember(groupId)
+        && exists(chatPath(groupId, chatId))
+        && get(chatPath(groupId, chatId)).data.type == 'group';
+    }
+
+    function isValidChatUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+          'lastMessagePreview',
+          'lastMessageAt',
+          'lastMessageSenderId',
+          'pinnedMessageId',
+          'updatedAt'
+        ])
+        && newData.id == oldData.id
+        && newData.groupId == oldData.groupId
+        && newData.type == oldData.type
+        && newData.participantIds == oldData.participantIds
+        && newData.createdAt == oldData.createdAt
+        && isValidOptionalString(newData, 'lastMessagePreview', 200)
+        && isValidOptionalTimestamp(newData, 'lastMessageAt')
+        && isValidOptionalString(newData, 'lastMessageSenderId', 128)
+        && isValidOptionalString(newData, 'pinnedMessageId', 128)
+        && newData.updatedAt is timestamp;
+    }
+
+    function isValidMessageCreate(groupId, chatId, messageId, data) {
+      return data.keys().hasOnly([
+          'id',
+          'chatId',
+          'groupId',
+          'senderId',
+          'senderDisplayName',
+          'type',
+          'text',
+          'mediaUrl',
+          'mediaStoragePath',
+          'mediaMimeType',
+          'mediaSizeBytes',
+          'audioDurationSeconds',
+          'pollId',
+          'replyToMessageId',
+          'replyToPreview',
+          'replyToSenderName',
+          'reactions',
+          'readBy',
+          'isPinned',
+          'isEdited',
+          'isDeleted',
+          'isAnonymized',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('id' in data) || data.id == messageId)
+        && data.chatId == chatId
+        && data.groupId == groupId
+        && data.senderId == request.auth.uid
+        && data.senderDisplayName is string
+        && data.senderDisplayName.trim().size() >= 1
+        && data.senderDisplayName.trim().size() <= 80
+        && data.type in ['text', 'image', 'video', 'audio', 'poll']
+        && data.text is string
+        && data.text.size() <= 4000
+        && isValidOptionalUrl(data, 'mediaUrl')
+        && isValidOptionalString(data, 'mediaStoragePath', 512)
+        && isValidOptionalString(data, 'mediaMimeType', 128)
+        && isValidOptionalIntRange(data, 'mediaSizeBytes', 0, 104857600)
+        && isValidOptionalIntRange(data, 'audioDurationSeconds', 0, 300)
+        && isValidOptionalString(data, 'pollId', 128)
+        && isValidOptionalString(data, 'replyToMessageId', 128)
+        && isValidOptionalString(data, 'replyToPreview', 300)
+        && isValidOptionalString(data, 'replyToSenderName', 80)
+        && data.reactions is map
+        && data.reactions.size() <= 50
+        && data.readBy is map
+        && data.readBy.keys().hasOnly([request.auth.uid])
+        && data.isPinned == false
+        && data.isEdited == false
+        && data.isDeleted == false
+        && data.isAnonymized == false
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasUnchangedMessageImmutables(newData, oldData) {
+      return newData.chatId == oldData.chatId
+        && newData.groupId == oldData.groupId
+        && newData.senderId == oldData.senderId
+        && newData.type == oldData.type
+        && newData.createdAt == oldData.createdAt
+        && newData.isAnonymized == oldData.isAnonymized
+        && (!('id' in oldData) || newData.id == oldData.id)
+        && newData.updatedAt is timestamp;
+    }
+
+    function isMessageAuthorEdit(newData, oldData) {
+      return oldData.senderId == request.auth.uid
+        && oldData.isDeleted == false
+        && oldData.isAnonymized == false
+        && newData.diff(oldData).affectedKeys().hasOnly(['text', 'isEdited', 'updatedAt'])
+        && newData.text is string
+        && newData.text.trim().size() >= 1
+        && newData.text.size() <= 4000
+        && newData.isEdited == true;
+    }
+
+    function isMessageSoftDelete(groupId, chatId, newData, oldData) {
+      return (oldData.senderId == request.auth.uid
+          || (isGroupAdmin(groupId) && isGroupChat(groupId, chatId)))
+        && newData.diff(oldData).affectedKeys().hasOnly([
+          'isDeleted',
+          'text',
+          'mediaUrl',
+          'mediaStoragePath',
+          'mediaMimeType',
+          'mediaSizeBytes',
+          'audioDurationSeconds',
+          'isPinned',
+          'updatedAt'
+        ])
+        && newData.isDeleted == true
+        && newData.text == ''
+        && (!('mediaUrl' in newData) || newData.mediaUrl == null)
+        && (!('mediaStoragePath' in newData) || newData.mediaStoragePath == null)
+        && (!('mediaMimeType' in newData) || newData.mediaMimeType == null)
+        && (!('mediaSizeBytes' in newData) || newData.mediaSizeBytes == null)
+        && (!('audioDurationSeconds' in newData) || newData.audioDurationSeconds == null)
+        && (!('isPinned' in newData.diff(oldData).affectedKeys()) || newData.isPinned == false);
+    }
+
+    function isMessageReactionsOrReadByUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly(['reactions', 'readBy', 'updatedAt'])
+        && newData.reactions is map
+        && newData.reactions.size() <= 50
+        && newData.readBy is map
+        && (!('readBy' in newData.diff(oldData).affectedKeys())
+          || (oldData.readBy is map
+            && newData.readBy.diff(oldData.readBy).affectedKeys().hasOnly([request.auth.uid])));
+    }
+
+    function isMessagePinUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly(['isPinned', 'updatedAt'])
+        && newData.isPinned is bool
+        && (oldData.isDeleted == false || newData.isPinned == false);
+    }
+
+    function isValidMessageUpdate(groupId, chatId, newData, oldData) {
+      return hasUnchangedMessageImmutables(newData, oldData)
+        && (
+          isMessageAuthorEdit(newData, oldData)
+          || isMessageSoftDelete(groupId, chatId, newData, oldData)
+          || isMessageReactionsOrReadByUpdate(newData, oldData)
+          || isMessagePinUpdate(newData, oldData)
+        );
+    }
+
+    // --- Phase 2 Poll Helpers ---
+
+    function pollPath(groupId, pollId) {
+      return /databases/$(database)/documents/groups/$(groupId)/polls/$(pollId);
+    }
+
+    function isPollOpen(groupId, pollId) {
+      return exists(pollPath(groupId, pollId))
+        && get(pollPath(groupId, pollId)).data.isClosed == false;
+    }
+
+    function isValidPollCreate(groupId, pollId, data) {
+      return data.keys().hasOnly([
+          'id',
+          'groupId',
+          'chatId',
+          'question',
+          'options',
+          'createdBy',
+          'isClosed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('id' in data) || data.id == pollId)
+        && data.groupId == groupId
+        && data.chatId is string
+        && data.chatId.size() >= 1
+        && data.chatId.size() <= 128
+        && data.question is string
+        && data.question.trim().size() >= 1
+        && data.question.trim().size() <= 200
+        && data.options is list
+        && data.options.size() >= 2
+        && data.options.size() <= 10
+        && data.createdBy == request.auth.uid
+        && data.isClosed == false
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPollUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+          'question',
+          'options',
+          'isClosed',
+          'updatedAt'
+        ])
+        && newData.groupId == oldData.groupId
+        && newData.chatId == oldData.chatId
+        && newData.createdBy == oldData.createdBy
+        && newData.createdAt == oldData.createdAt
+        && newData.question is string
+        && newData.question.trim().size() >= 1
+        && newData.question.trim().size() <= 200
+        && newData.options is list
+        && newData.options.size() >= 2
+        && newData.options.size() <= 10
+        && newData.isClosed is bool
+        && newData.updatedAt is timestamp;
+    }
+
+    function isValidPollVote(uid, data) {
+      return data.keys().hasOnly(['uid', 'optionId', 'updatedAt'])
+        && data.uid == uid
+        && data.optionId is string
+        && data.optionId.trim().size() >= 1
+        && data.optionId.size() <= 64
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Phase 2 Event Helpers ---
+
+    function isValidEventCategory(category) {
+      return category in [
+        'downtown',
+        'restaurant',
+        'bar',
+        'club',
+        'football',
+        'privateEvent',
+        'other'
+      ];
+    }
+
+    function isValidEventBudget(data) {
+      return !('budgetCents' in data)
+        || data.budgetCents == null
+        || (data.budgetCents is int && data.budgetCents >= 0);
+    }
+
+    function isValidEventCreate(groupId, eventId, data) {
+      return data.keys().hasOnly([
+          'id',
+          'groupId',
+          'title',
+          'description',
+          'category',
+          'startAt',
+          'location',
+          'budgetCents',
+          'createdBy',
+          'createdByName',
+          'reminders',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('id' in data) || data.id == eventId)
+        && data.groupId == groupId
+        && data.title is string
+        && data.title.trim().size() >= 1
+        && data.title.trim().size() <= 120
+        && data.description is string
+        && data.description.size() <= 2000
+        && isValidEventCategory(data.category)
+        && data.startAt is timestamp
+        && data.location is string
+        && data.location.trim().size() >= 1
+        && data.location.trim().size() <= 200
+        && isValidEventBudget(data)
+        && data.createdBy == request.auth.uid
+        && data.createdByName is string
+        && data.createdByName.trim().size() >= 1
+        && data.createdByName.trim().size() <= 80
+        && (!('reminders' in data) || data.reminders == null)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEventUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'category',
+          'startAt',
+          'location',
+          'budgetCents',
+          'updatedAt'
+        ])
+        && newData.groupId == oldData.groupId
+        && newData.createdBy == oldData.createdBy
+        && newData.createdAt == oldData.createdAt
+        && newData.title is string
+        && newData.title.trim().size() >= 1
+        && newData.title.trim().size() <= 120
+        && newData.description is string
+        && newData.description.size() <= 2000
+        && isValidEventCategory(newData.category)
+        && newData.startAt is timestamp
+        && newData.location is string
+        && newData.location.trim().size() >= 1
+        && newData.location.trim().size() <= 200
+        && isValidEventBudget(newData)
+        && newData.updatedAt is timestamp;
+    }
+
+    function isValidEventResponse(uid, data) {
+      return data.keys().hasOnly(['uid', 'status', 'updatedAt'])
+        && data.uid == uid
+        && data.status in ['going', 'maybe', 'declined']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEventCommentCreate(eventId, commentId, data) {
+      return data.keys().hasOnly([
+          'id',
+          'eventId',
+          'authorId',
+          'authorDisplayName',
+          'text',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('id' in data) || data.id == commentId)
+        && data.eventId == eventId
+        && data.authorId == request.auth.uid
+        && data.authorDisplayName is string
+        && data.authorDisplayName.trim().size() >= 1
+        && data.authorDisplayName.trim().size() <= 80
+        && data.text is string
+        && data.text.trim().size() >= 1
+        && data.text.trim().size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEventCommentUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly(['text', 'updatedAt'])
+        && newData.eventId == oldData.eventId
+        && newData.authorId == oldData.authorId
+        && newData.createdAt == oldData.createdAt
+        && newData.text is string
+        && newData.text.trim().size() >= 1
+        && newData.text.trim().size() <= 1000
+        && newData.updatedAt is timestamp;
+    }
+
+    // --- Phase 3 Restaurant Helpers (RES-1..3) ---
+
+    function isValidImageUrlList(urls) {
+      return urls is list
+        && urls.size() <= 5
+        && (urls.size() < 1 || isValidUrlString(urls[0]))
+        && (urls.size() < 2 || isValidUrlString(urls[1]))
+        && (urls.size() < 3 || isValidUrlString(urls[2]))
+        && (urls.size() < 4 || isValidUrlString(urls[3]))
+        && (urls.size() < 5 || isValidUrlString(urls[4]));
+    }
+
+    function isValidStoragePathList(paths) {
+      return paths is list
+        && paths.size() <= 5
+        && (paths.size() < 1 || (paths[0] is string && paths[0].size() <= 512))
+        && (paths.size() < 2 || (paths[1] is string && paths[1].size() <= 512))
+        && (paths.size() < 3 || (paths[2] is string && paths[2].size() <= 512))
+        && (paths.size() < 4 || (paths[3] is string && paths[3].size() <= 512))
+        && (paths.size() < 5 || (paths[4] is string && paths[4].size() <= 512));
+    }
+
+    function isValidRestaurantCreate(groupId, restaurantId, data) {
+      return data.keys().hasOnly([
+          'id',
+          'groupId',
+          'name',
+          'address',
+          'priceLevel',
+          'notes',
+          'imageUrls',
+          'imageStoragePaths',
+          'createdBy',
+          'createdByName',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('id' in data) || data.id == restaurantId)
+        && data.groupId == groupId
+        && data.name is string
+        && data.name.trim().size() >= 1
+        && data.name.trim().size() <= 120
+        && data.address is string
+        && data.address.trim().size() >= 1
+        && data.address.trim().size() <= 200
+        && data.priceLevel is int
+        && data.priceLevel >= 1
+        && data.priceLevel <= 4
+        && data.notes is string
+        && data.notes.size() <= 1000
+        && isValidImageUrlList(data.imageUrls)
+        && isValidStoragePathList(data.imageStoragePaths)
+        && data.createdBy == request.auth.uid
+        && data.createdByName is string
+        && data.createdByName.trim().size() >= 1
+        && data.createdByName.trim().size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRestaurantUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+          'name',
+          'address',
+          'priceLevel',
+          'notes',
+          'imageUrls',
+          'imageStoragePaths',
+          'updatedAt'
+        ])
+        && newData.groupId == oldData.groupId
+        && newData.createdBy == oldData.createdBy
+        && newData.createdAt == oldData.createdAt
+        && newData.name is string
+        && newData.name.trim().size() >= 1
+        && newData.name.trim().size() <= 120
+        && newData.address is string
+        && newData.address.trim().size() >= 1
+        && newData.address.trim().size() <= 200
+        && newData.priceLevel is int
+        && newData.priceLevel >= 1
+        && newData.priceLevel <= 4
+        && newData.notes is string
+        && newData.notes.size() <= 1000
+        && isValidImageUrlList(newData.imageUrls)
+        && isValidStoragePathList(newData.imageStoragePaths)
+        && newData.updatedAt is timestamp;
+    }
+
+    function restaurantRoundPath(groupId, roundId) {
+      return /databases/$(database)/documents/groups/$(groupId)/restaurantRounds/$(roundId);
+    }
+
+    function isRestaurantRoundOpen(groupId, roundId) {
+      return exists(restaurantRoundPath(groupId, roundId))
+        && get(restaurantRoundPath(groupId, roundId)).data.isClosed == false
+        && request.time < get(restaurantRoundPath(groupId, roundId)).data.closesAt;
+    }
+
+    function isValidRestaurantRoundCreate(groupId, roundId, data) {
+      return data.keys().hasOnly([
+          'id',
+          'groupId',
+          'title',
+          'restaurantIds',
+          'closesAt',
+          'isClosed',
+          'createdBy',
+          'createdByName',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('id' in data) || data.id == roundId)
+        && data.groupId == groupId
+        && data.title is string
+        && data.title.trim().size() >= 1
+        && data.title.trim().size() <= 120
+        && data.restaurantIds is list
+        && data.restaurantIds.size() >= 2
+        && data.restaurantIds.size() <= 20
+        && data.closesAt is timestamp
+        && data.isClosed == false
+        && data.createdBy == request.auth.uid
+        && data.createdByName is string
+        && data.createdByName.trim().size() >= 1
+        && data.createdByName.trim().size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRestaurantRoundUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+          'title',
+          'restaurantIds',
+          'closesAt',
+          'isClosed',
+          'updatedAt'
+        ])
+        && newData.groupId == oldData.groupId
+        && newData.createdBy == oldData.createdBy
+        && newData.createdAt == oldData.createdAt
+        && newData.title is string
+        && newData.title.trim().size() >= 1
+        && newData.title.trim().size() <= 120
+        && newData.restaurantIds is list
+        && newData.restaurantIds.size() >= 2
+        && newData.restaurantIds.size() <= 20
+        && newData.closesAt is timestamp
+        && newData.isClosed is bool
+        && newData.updatedAt is timestamp;
+    }
+
+    function isValidRestaurantVote(groupId, roundId, uid, data) {
+      return data.keys().hasOnly(['uid', 'restaurantId', 'updatedAt'])
+        && data.uid == uid
+        && data.restaurantId is string
+        && data.restaurantId.size() >= 1
+        && data.restaurantId.size() <= 128
+        && data.restaurantId in get(restaurantRoundPath(groupId, roundId)).data.restaurantIds
+        && data.updatedAt is timestamp;
+    }
+
+    function isOwnPredictionDocId(predictionId) {
+      return predictionId.size() > request.auth.uid.size() + 1
+        && predictionId[predictionId.size() - request.auth.uid.size() - 1 : predictionId.size()]
+          == '_' + request.auth.uid;
+    }
+
+    // User profile: readable by owner or members sharing the user's active group.
+    // Collection listing is disallowed to prevent user enumeration.
+    match /users/{uid} {
+      allow get: if isOwner(uid) || (resource != null && sharesActiveGroup(resource.data));
+      allow list: if false;
+      allow create: if isOwner(uid) && isValidUserProfile(request.resource.data, uid);
+      allow update: if isOwner(uid)
+        && isValidUserProfile(request.resource.data, uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt;
+      // Deletion is server-only via deleteAccount Cloud Function.
+      allow delete: if false;
+
+      // Private user settings (email, FCM tokens, notification prefs): owner only.
+      match /private/{docId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && (docId != 'settings' || isValidPrivateSettings(request.resource.data));
+        allow delete: if false;
+      }
+    }
+
+    // Invitations are 100% server-only (hashed codes, managed via Cloud Functions).
+    match /invitations/{codeHash} {
+      allow read, write: if false;
+    }
+
+    // Global football fixtures & results (FB-1..2): readable by signed-in users, 100% server-only writes.
+    match /footballMatches/{matchId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Global football standings (FB-1..2): readable by signed-in users, 100% server-only writes.
+    match /footballStandings/{competitionId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Groups: readable only by group members; metadata updatable only by admins.
+    // Creation, deletion, memberCount, createdBy, id, and createdAt are server-only.
+    match /groups/{groupId} {
+      allow get: if isGroupMember(groupId);
+      allow list: if false;
+      allow create, delete: if false;
+      allow update: if isGroupAdmin(groupId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'photoUrl',
+          'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.trim().size() >= 1
+        && request.resource.data.name.trim().size() <= 60
+        && isValidOptionalUrl(request.resource.data, 'photoUrl')
+        && request.resource.data.updatedAt is timestamp;
+
+      // Group members: readable by group members; all writes are 100% server-only.
+      match /groupMembers/{memberId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+
+      // Chats (group_main & private 1:1 DMs): created server-only; private chats have ZERO admin bypass.
+      match /chats/{chatId} {
+        allow get: if isGroupMember(groupId)
+          && (resource == null
+            ? chatId == 'group_main'
+            : canAccessChatData(groupId, resource.data));
+        allow list: if canAccessChatData(groupId, resource.data);
+        allow create, delete: if false;
+        allow update: if canAccessChatData(groupId, resource.data)
+          && isValidChatUpdate(request.resource.data, resource.data);
+
+        match /messages/{messageId} {
+          allow read: if canAccessChat(groupId, chatId);
+          allow create: if canAccessChat(groupId, chatId)
+            && isValidMessageCreate(groupId, chatId, messageId, request.resource.data);
+          allow update: if canAccessChat(groupId, chatId)
+            && isValidMessageUpdate(groupId, chatId, request.resource.data, resource.data);
+          allow delete: if false;
+        }
+      }
+
+      // Polls & Votes (CHAT-5)
+      match /polls/{pollId} {
+        allow read: if isGroupMember(groupId);
+        allow create: if isGroupMember(groupId)
+          && isValidPollCreate(groupId, pollId, request.resource.data);
+        allow update: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId))
+          && isValidPollUpdate(request.resource.data, resource.data);
+        allow delete: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId));
+
+        match /votes/{uid} {
+          allow read: if isGroupMember(groupId);
+          allow create, update: if isGroupMember(groupId)
+            && request.auth.uid == uid
+            && isPollOpen(groupId, pollId)
+            && isValidPollVote(uid, request.resource.data);
+          allow delete: if isGroupMember(groupId)
+            && request.auth.uid == uid
+            && isPollOpen(groupId, pollId);
+        }
+      }
+
+      // Events, Responses & Comments (EVT-1..6)
+      match /events/{eventId} {
+        allow read: if isGroupMember(groupId);
+        allow create: if isGroupMember(groupId)
+          && isValidEventCreate(groupId, eventId, request.resource.data);
+        allow update: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId))
+          && isValidEventUpdate(request.resource.data, resource.data);
+        allow delete: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId));
+
+        match /responses/{uid} {
+          allow read: if isGroupMember(groupId);
+          allow create, update: if isGroupMember(groupId)
+            && request.auth.uid == uid
+            && isValidEventResponse(uid, request.resource.data);
+          allow delete: if isGroupMember(groupId) && request.auth.uid == uid;
+        }
+
+        match /comments/{commentId} {
+          allow read: if isGroupMember(groupId);
+          allow create: if isGroupMember(groupId)
+            && isValidEventCommentCreate(eventId, commentId, request.resource.data);
+          allow update: if isGroupMember(groupId)
+            && resource.data.authorId == request.auth.uid
+            && isValidEventCommentUpdate(request.resource.data, resource.data);
+          allow delete: if isGroupMember(groupId)
+            && (resource.data.authorId == request.auth.uid || isGroupAdmin(groupId));
+        }
+      }
+
+      // Activities feed (HOME-4): readable by group members, 100% server-only writes.
+      match /activities/{activityId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+
+      // Event reminder schedules (EVT-6): 100% server-only writes.
+      match /eventReminders/{eventId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+
+      // Restaurants (RES-1): group members read/create; creator or group admin update/delete.
+      match /restaurants/{restaurantId} {
+        allow read: if isGroupMember(groupId);
+        allow create: if isGroupMember(groupId)
+          && isValidRestaurantCreate(groupId, restaurantId, request.resource.data);
+        allow update: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId))
+          && isValidRestaurantUpdate(request.resource.data, resource.data);
+        allow delete: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId));
+      }
+
+      // Restaurant voting rounds & votes (RES-2..3)
+      match /restaurantRounds/{roundId} {
+        allow read: if isGroupMember(groupId);
+        allow create: if isGroupMember(groupId)
+          && isValidRestaurantRoundCreate(groupId, roundId, request.resource.data);
+        allow update: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId))
+          && isValidRestaurantRoundUpdate(request.resource.data, resource.data);
+        allow delete: if isGroupMember(groupId)
+          && (resource.data.createdBy == request.auth.uid || isGroupAdmin(groupId));
+
+        match /restaurantVotes/{uid} {
+          allow read: if isGroupMember(groupId);
+          allow create, update: if isGroupMember(groupId)
+            && request.auth.uid == uid
+            && isRestaurantRoundOpen(groupId, roundId)
+            && isValidRestaurantVote(groupId, roundId, uid, request.resource.data);
+          allow delete: if isGroupMember(groupId)
+            && request.auth.uid == uid
+            && isRestaurantRoundOpen(groupId, roundId);
+        }
+      }
+
+      // Football predictions (FB-4..5): foreign predictions strictly hidden before kickoff;
+      // ALL writes go through submitFootballPrediction Cloud Function.
+      match /footballPredictions/{predictionId} {
+        allow get: if isGroupMember(groupId)
+          && (resource == null
+            ? isOwnPredictionDocId(predictionId)
+            : (resource.data.uid == request.auth.uid
+              || request.time >= resource.data.kickoffAt));
+        allow list: if isGroupMember(groupId)
+          && (resource.data.uid == request.auth.uid
+            || request.time >= resource.data.kickoffAt);
+        allow write: if false;
+      }
+
+      // Football leaderboards (FB-6): 100% server-only writes.
+      match /leaderboards/{scopeId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+
+      // Football challenges (FB-7): 100% server-only writes.
+      match /challenges/{challengeId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+
+      // Group notifications (PRD §4.9): strictly recipient-only read; clients may ONLY mark isRead.
+      match /notifications/{notificationId} {
+        allow read: if isGroupMember(groupId)
+          && request.auth.uid == resource.data.recipientUid;
+        allow create, delete: if false;
+        allow update: if isGroupMember(groupId)
+          && request.auth.uid == resource.data.recipientUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+          && request.resource.data.isRead is bool
+          && request.resource.data.updatedAt is timestamp;
+      }
+    }
+  }
+}
